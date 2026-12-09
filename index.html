@@ -1,174 +1,365 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="th">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ID Card Studio Web — จัดบัตร 87×122 เป็น A4</title>
-<style>
-  :root{
-    --bg:#0f1216; --panel:#171c22; --panel2:#1f262e; --line:#2b333d;
-    --text:#e7edf3; --muted:#9aa7b4; --accent:#3ea6ff; --ok:#37c978; --warn:#ffb02e;
-    --radius:14px;
-  }
-  @media (prefers-color-scheme: light){
-    :root{ --bg:#f4f6f9; --panel:#ffffff; --panel2:#f0f3f7; --line:#dde3ea;
-           --text:#131a21; --muted:#5c6b7a; }
-  }
-  *{box-sizing:border-box}
-  body{
-    margin:0; background:var(--bg); color:var(--text);
-    font:15px/1.55 "Segoe UI", Tahoma, system-ui, sans-serif;
-  }
-  header{
-    display:flex; gap:12px; align-items:center; flex-wrap:wrap;
-    padding:16px 20px; border-bottom:1px solid var(--line); background:var(--panel);
-    position:sticky; top:0; z-index:20;
-  }
-  header h1{font-size:17px; margin:0; letter-spacing:.2px}
-  header .sub{color:var(--muted); font-size:13px}
-  .spacer{flex:1}
-  main{max-width:1180px; margin:0 auto; padding:20px}
-  .card{
-    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
-    padding:16px; margin-bottom:16px;
-  }
-  .card h2{font-size:14px; margin:0 0 12px; color:var(--muted); font-weight:600;
-           text-transform:uppercase; letter-spacing:.6px}
-  .drop{
-    border:2px dashed var(--line); border-radius:var(--radius); padding:26px 18px;
-    text-align:center; color:var(--muted); cursor:pointer; transition:.15s;
-  }
-  .drop.hot{border-color:var(--accent); color:var(--text); background:var(--panel2)}
-  .drop b{color:var(--text)}
-  button{
-    font:inherit; border:1px solid var(--line); background:var(--panel2); color:var(--text);
-    padding:9px 16px; border-radius:10px; cursor:pointer; transition:.15s;
-  }
-  button:hover{border-color:var(--accent)}
-  button:disabled{opacity:.45; cursor:not-allowed}
-  button.primary{background:var(--accent); border-color:var(--accent); color:#04121f; font-weight:700}
-  button.ghost{background:transparent}
-  .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
-  .grid{
-    display:grid; gap:12px;
-    grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));
-  }
-  .pair{
-    background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:10px;
-  }
-  .pair .no{font-size:12px; color:var(--muted); margin-bottom:6px}
-  .faces{display:flex; gap:8px}
-  .face{flex:1; position:relative}
-  .face .lbl{font-size:11px; color:var(--muted); margin-bottom:4px}
-  .thumb{
-    width:100%; aspect-ratio:86.5/121.5; background:#0a0d10; border-radius:8px;
-    overflow:hidden; display:flex; align-items:center; justify-content:center;
-    border:1px solid var(--line);
-  }
-  .thumb img{width:100%; height:100%; object-fit:contain}
-  .face .tools{display:flex; gap:3px; margin-top:6px; flex-wrap:nowrap}
-  .face .tools button{padding:4px 2px; font-size:11.5px; border-radius:7px; flex:1; min-width:0}
-  .empty{color:var(--muted); text-align:center; padding:30px 10px}
-  .fields{display:grid; grid-template-columns:repeat(auto-fill, minmax(160px,1fr)); gap:12px}
-  label.f{display:flex; flex-direction:column; gap:5px; font-size:13px; color:var(--muted)}
-  input[type=number], select{
-    font:inherit; background:var(--panel2); color:var(--text); border:1px solid var(--line);
-    border-radius:9px; padding:8px 10px; width:100%;
-  }
-  .check{display:flex; gap:8px; align-items:center; font-size:13px}
-  .bar{height:6px; background:var(--panel2); border-radius:99px; overflow:hidden; margin-top:10px}
-  .bar i{display:block; height:100%; width:0; background:var(--accent); transition:width .2s}
-  .hint{color:var(--muted); font-size:12.5px}
-  footer{color:var(--muted); font-size:12.5px; text-align:center; padding:10px 20px 40px}
-  .badge{font-size:11.5px; padding:3px 9px; border-radius:99px; background:var(--panel2); color:var(--muted); border:1px solid var(--line)}
-  .hidden{display:none !important}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f8a4d">
+  <title>ID Card Studio — จัดบัตร 87×122 อัตโนมัติ</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('idcard.theme');
+        var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = saved || (dark ? 'dark' : 'light');
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css?v=2.0.0">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f8a4d'/%3E%3Crect x='16' y='10' width='32' height='44' rx='5' fill='white'/%3E%3Crect x='21' y='16' width='14' height='16' rx='2' fill='%230f8a4d'/%3E%3Crect x='39' y='17' width='5' height='14' rx='2' fill='%23bfe3cd'/%3E%3Crect x='21' y='38' width='23' height='3' rx='1.5' fill='%230f8a4d'/%3E%3Crect x='21' y='44' width='16' height='3' rx='1.5' fill='%23bfe3cd'/%3E%3C/svg%3E">
 </head>
 <body>
-<header>
-  <h1>ID Card Studio <span style="color:var(--accent)">Web</span></h1>
-  <span class="sub">จัดรูปบัตรเป็น A4 4 ใบ/แผ่น — ทำงานในเบราว์เซอร์ ไม่มีการอัปโหลดขึ้นเซิร์ฟเวอร์</span>
-  <span class="spacer"></span>
-  <span class="badge">ทุกอย่างอยู่ในเครื่องคุณ</span>
+
+<!-- Icon sprite: Lucide-style outline icons (inline, offline, currentColor) -->
+<svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol>
+  <symbol id="i-scan-line" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+  <symbol id="i-images" viewBox="0 0 24 24"><path d="M18 22H4a2 2 0 0 1-2-2V6"/><path d="m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18"/><circle cx="12" cy="8" r="2"/><rect width="16" height="16" x="6" y="2" rx="2"/></symbol>
+  <symbol id="i-image-plus" viewBox="0 0 24 24"><path d="M16 5h6"/><path d="M19 2v6"/><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/><circle cx="9" cy="9" r="2"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-rotate-cw" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-arrow-left-right" viewBox="0 0 24 24"><path d="m8 3-4 4 4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol>
+  <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+  <symbol id="i-credit-card" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-sliders-horizontal" viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></symbol>
+  <symbol id="i-list-checks" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></symbol>
+  <symbol id="i-maximize-2" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect width="12" height="8" x="6" y="14" rx="1"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-row">
+      <div class="topbar-left">
+        <button class="ghost small back-btn hidden" id="btnGlobalBack" type="button" aria-label="กลับหน้าหลัก" title="กลับหน้าหลัก">
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+          <span>กลับ</span>
+        </button>
+        <a class="brand" href="#" id="brandLink">
+          <span class="logo" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="38" height="38"><rect width="64" height="64" rx="14" fill="#0f8a4d"/><rect x="16" y="10" width="32" height="44" rx="5" fill="#fff"/><rect x="21" y="16" width="14" height="16" rx="2" fill="#0f8a4d"/><rect x="39" y="17" width="5" height="14" rx="2" fill="#bfe3cd"/><rect x="21" y="38" width="23" height="3" rx="1.5" fill="#0f8a4d"/><rect x="21" y="44" width="16" height="3" rx="1.5" fill="#bfe3cd"/></svg>
+          </span>
+          <span class="brand-text">
+            <strong>ID Card Studio</strong>
+            <small>จัดบัตร 87×122 · เวอร์ชันเว็บ</small>
+          </span>
+        </a>
+      </div>
+      <div class="top-actions">
+        <span class="chip ready web-pill" title="ไฟล์ทั้งหมดประมวลผลในเบราว์เซอร์">ทำงานในเบราว์เซอร์</span>
+        <button class="ghost theme-toggle" id="btnTheme" type="button" aria-label="สลับโหมดมืด–สว่าง" title="สลับโหมดมืด–สว่าง">
+          <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"></use></svg>
+          <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"></use></svg>
+        </button>
+      </div>
+    </div>
+  </div>
 </header>
 
-<main>
-  <section class="card">
-    <h2>1 · เลือกรูป</h2>
-    <div class="drop" id="drop">
-      <div style="font-size:15px; margin-bottom:6px"><b>ลากรูปมาวางที่นี่</b> หรือคลิกเพื่อเลือก</div>
-      <div class="hint">รองรับ JPG / PNG / WEBP และไฟล์ ZIP — เรียงตามชื่อไฟล์แล้วจับคู่ 1–2, 3–4 …</div>
-    </div>
-    <input id="file" type="file" accept="image/*,.zip,application/zip" multiple class="hidden">
-    <div class="row" style="margin-top:12px">
-      <button id="btnSort" class="ghost">เรียงตามชื่อไฟล์ใหม่</button>
-      <button id="btnClear" class="ghost">ล้างทั้งหมด</button>
-      <span class="spacer"></span>
-      <span class="hint" id="count">ยังไม่มีรูป</span>
-    </div>
-    <div class="bar" id="barWrap" style="display:none"><i id="bar"></i></div>
-  </section>
+<div class="app">
 
-  <section class="card" id="pairCard">
-    <h2>2 · ตรวจคู่ (หน้า / หลัง)</h2>
-    <div id="pairs" class="grid"></div>
-    <div class="empty" id="emptyPairs">ยังไม่มีรูป — เลือกรูปก่อน</div>
-  </section>
+  <nav class="breadcrumb hidden" id="breadcrumb" aria-label="เส้นทางการนำทาง"></nav>
 
-  <section class="card">
-    <h2>3 · ตั้งค่าการพิมพ์</h2>
-    <div class="fields">
-      <label class="f">ขนาดการ์ด กว้าง (มม.)
-        <input type="number" id="cw" value="86.5" step="0.1" min="40" max="150">
-      </label>
-      <label class="f">ขนาดการ์ด สูง (มม.)
-        <input type="number" id="ch" value="121.5" step="0.1" min="40" max="200">
-      </label>
-      <label class="f">ระยะห่าง (มม.)
-        <input type="number" id="gap" value="6" step="1" min="0" max="30">
-      </label>
-      <label class="f">ความละเอียด
-        <select id="dpi">
-          <option value="200">200 dpi</option>
-          <option value="300" selected>300 dpi</option>
-          <option value="400">400 dpi</option>
-          <option value="600">600 dpi</option>
-        </select>
-      </label>
-      <label class="f">การจัดรูปในกรอบ
-        <select id="fit">
-          <option value="cover" selected>พอดีเต็มขอบ (cover)</option>
-          <option value="contain">แสดงทั้งรูป (contain)</option>
-        </select>
-      </label>
-      <label class="f">รอยตัด
-        <select id="marks">
-          <option value="marks" selected>แสดงรอยตัด</option>
-          <option value="none">ไม่แสดง</option>
-        </select>
-      </label>
-    </div>
-    <div class="row" style="margin-top:12px">
-      <label class="check"><input type="checkbox" id="single"> สร้าง PDF การ์ดเดี่ยวด้วย</label>
-    </div>
-  </section>
+  <main id="main">
 
-  <section class="card">
-    <h2>4 · สร้างไฟล์</h2>
-    <div class="row">
-      <button class="primary" id="btnPdf" disabled>สร้าง PDF A4</button>
-      <button id="btnPreview" disabled>ดูตัวอย่างแผ่นแรก</button>
-      <span class="spacer"></span>
-      <span class="hint" id="status"></span>
-    </div>
-    <div class="bar" id="barWrap2" style="display:none"><i id="bar2"></i></div>
-  </section>
-</main>
+    <!-- ================= home ================= -->
+    <section class="view" id="viewHome">
+      <div class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">อัตโนมัติ · ตรวจคู่ · พร้อมพิมพ์</span>
+          <h1>จัดบัตรให้พอดี<br><em>87×122 มม.</em> ในไม่กี่คลิก</h1>
+          <p>รวมรูปทั้งชุด จับคู่หน้า–หลัง ครอปและปรับขนาดอัตโนมัติ แล้วสร้าง PDF 4 ใบ/แผ่น A4 พร้อมรอยตัด — ทั้งหมดทำในเบราว์เซอร์ ไม่มีการอัปโหลด</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-sheet">
+            <div class="art-card art-a"></div>
+            <div class="art-card art-b"></div>
+            <div class="art-card art-c"></div>
+            <div class="art-card art-d"></div>
+          </div>
+        </div>
+      </div>
 
-<footer>
-  ไฟล์ทั้งหมดประมวลผลในเบราว์เซอร์ของคุณ — ไม่มีข้อมูลถูกส่งออกไปที่ใด<br>
-  พิมพ์ที่ 100% / Actual size ห้ามใช้ Fit to page
-</footer>
+      <div class="source-grid">
+        <button class="source-card is-active" type="button" data-panel="upload">
+          <span class="source-ico"><svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg></span>
+          <strong>อัปโหลดรูป / ZIP</strong>
+          <small>จากมือถือหรือคอมพิวเตอร์ รองรับทั้งชุด</small>
+          <span class="source-go"><span>อัปโหลด</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
+        </button>
+        <button class="source-card is-off" type="button" data-off="folder">
+          <span class="source-ico"><svg class="icon" aria-hidden="true"><use href="#i-folder"></use></svg></span>
+          <strong>โฟลเดอร์ในเครื่อง</strong>
+          <small>เปิดโฟลเดอร์ทั้งชุด — เวอร์ชันคอมพิวเตอร์เท่านั้น</small>
+          <span class="source-go"><span>ไม่พร้อมใช้งานบนเว็บ</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></span>
+        </button>
+        <button class="source-card is-off" type="button" data-off="scan">
+          <span class="source-ico"><svg class="icon" aria-hidden="true"><use href="#i-scan-line"></use></svg></span>
+          <strong>สแกนด้วย HP</strong>
+          <small>ต้องใช้เครื่องสแกนและเซิร์ฟเวอร์ในคอมพิวเตอร์</small>
+          <span class="source-go"><span>ไม่พร้อมใช้งานบนเว็บ</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></span>
+        </button>
+      </div>
+
+      <div class="panel card" id="panelUpload">
+        <div class="panel-head">
+          <h2>อัปโหลดรูป / ZIP</h2>
+          <span class="chip ready">ในเครื่องคุณ</span>
+        </div>
+        <p class="muted">เลือกไฟล์รูปหรือ ZIP — ระบบจะเรียงตามชื่อไฟล์แล้วจับคู่ <b>1–2 = คู่ที่ 1</b>, <b>3–4 = คู่ที่ 2</b> … ให้อัตโนมัติ</p>
+        <div class="dropzone" id="dropzone" tabindex="0" role="button">
+          <span class="drop-ico"><svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg></span>
+          <strong>ลากรูปหรือไฟล์ ZIP มาวางที่นี่</strong>
+          <small>หรือคลิกเพื่อเลือก · JPG / PNG / WEBP / ZIP</small>
+          <input id="fileInput" type="file" accept="image/*,.zip" multiple hidden>
+        </div>
+        <div class="upload-row">
+          <button class="ghost" id="btnCamera" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg>
+            <span>ถ่ายรูปด้วยมือถือ</span>
+          </button>
+          <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
+          <label class="field-label inline" for="uploadName">ชื่องาน</label>
+          <input id="uploadName" class="text-input" type="text" maxlength="80" placeholder="ชุดบัตรใหม่">
+        </div>
+        <div class="file-list" id="fileList"></div>
+        <div class="panel-actions">
+          <p class="hint">ไฟล์จะไม่ถูกส่งออกจากเครื่อง — ทุกขั้นตอนทำงานในเบราว์เซอร์ของคุณ</p>
+          <button class="primary" id="btnStart" type="button" disabled>
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+            <span>เริ่มจัดรูป</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="hint" style="text-align:center; margin-top:4px">รองรับ JPG / PNG / WEBP / BMP และ ZIP · ตรวจคู่และหมุนรูปได้ก่อนสร้าง PDF</p>
+    </section>
+
+    <!-- ================= job ================= -->
+    <section class="view hidden" id="viewJob">
+      <div class="job-head" id="jobTop">
+        <div class="job-title">
+          <h1 id="jobName">งานใหม่</h1>
+          <div class="muted" id="jobMeta">—</div>
+        </div>
+        <div class="job-actions">
+          <button class="ghost small" id="btnAddMore" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-image-plus"></use></svg>
+            <span>เพิ่มรูป</span>
+          </button>
+        </div>
+        <span class="chip" id="jobStatus">ร่าง</span>
+      </div>
+
+      <nav class="stepper" id="jobStepper" aria-label="ขั้นตอนการทำงาน">
+        <button class="step" type="button" data-step="1">
+          <span class="step-mark">
+            <svg class="icon step-ico" aria-hidden="true"><use href="#i-images"></use></svg>
+            <svg class="icon step-tick" aria-hidden="true"><use href="#i-check"></use></svg>
+          </span>
+          <span class="step-body"><strong>เพิ่มรูป</strong><small id="stepMeta1">0 รูป</small></span>
+        </button>
+        <span class="step-arrow" aria-hidden="true"><svg class="icon"><use href="#i-chevron-right"></use></svg></span>
+        <button class="step" type="button" data-step="2">
+          <span class="step-mark">
+            <svg class="icon step-ico" aria-hidden="true"><use href="#i-sliders-horizontal"></use></svg>
+            <svg class="icon step-tick" aria-hidden="true"><use href="#i-check"></use></svg>
+          </span>
+          <span class="step-body"><strong>ตั้งค่า</strong><small id="stepMeta2">0 คู่</small></span>
+        </button>
+        <span class="step-arrow" aria-hidden="true"><svg class="icon"><use href="#i-chevron-right"></use></svg></span>
+        <button class="step" type="button" data-step="3">
+          <span class="step-mark">
+            <svg class="icon step-ico" aria-hidden="true"><use href="#i-list-checks"></use></svg>
+            <svg class="icon step-tick" aria-hidden="true"><use href="#i-check"></use></svg>
+          </span>
+          <span class="step-body"><strong>ตรวจคู่</strong><small id="stepMeta3">รอตรวจ</small></span>
+        </button>
+        <span class="step-arrow" aria-hidden="true"><svg class="icon"><use href="#i-chevron-right"></use></svg></span>
+        <button class="step" type="button" data-step="4">
+          <span class="step-mark">
+            <svg class="icon step-ico" aria-hidden="true"><use href="#i-download"></use></svg>
+            <svg class="icon step-tick" aria-hidden="true"><use href="#i-check"></use></svg>
+          </span>
+          <span class="step-body"><strong>ดาวน์โหลด</strong><small id="stepMeta4">ยังไม่สร้าง</small></span>
+        </button>
+      </nav>
+
+      <div class="alert hidden" id="jobError"></div>
+
+      <div class="toolbar card" id="jobToolbar">
+        <div class="settings-grid">
+          <div>
+            <label class="field-label" for="setCardW">กว้าง (มม.)</label>
+            <input class="text-input" id="setCardW" type="number" min="40" max="130" step="0.1" value="86.5">
+          </div>
+          <div>
+            <label class="field-label" for="setCardH">สูง (มม.)</label>
+            <input class="text-input" id="setCardH" type="number" min="40" max="180" step="0.1" value="121.5">
+          </div>
+          <div>
+            <label class="field-label" for="setGap">ระยะห่าง (มม.)</label>
+            <input class="text-input" id="setGap" type="number" min="0" max="30" step="0.5" value="6">
+          </div>
+          <div>
+            <label class="field-label" for="setDpi">ความละเอียด</label>
+            <select class="text-input" id="setDpi">
+              <option value="200">200 dpi</option>
+              <option value="300" selected>300 dpi</option>
+              <option value="400">400 dpi</option>
+              <option value="600">600 dpi</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="setPaper">กระดาษ</label>
+            <select class="text-input" id="setPaper">
+              <option value="A4" selected>A4 (210×297)</option>
+              <option value="Letter">Letter (8.5×11")</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="setFit">การจัดรูป</label>
+            <select class="text-input" id="setFit">
+              <option value="cover" selected>พอดีเต็มขอบ (ครอปเล็กน้อย)</option>
+              <option value="contain">แสดงทั้งรูป (มีขอบขาว)</option>
+            </select>
+          </div>
+        </div>
+        <div class="toolbar-side">
+          <div class="layout-info" id="layoutInfo"></div>
+          <label class="checkline"><input type="checkbox" id="singleCard"> สร้าง PDF การ์ดเดี่ยวด้วย</label>
+          <button class="primary big" id="btnRender" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-printer"></use></svg>
+            <span>สร้างไฟล์พิมพ์</span>
+          </button>
+          <button class="ghost small" id="btnPreview" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg>
+            <span>ดูตัวอย่างแผ่นแรก</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="result card hidden" id="resultBox"></div>
+
+      <div class="pairs-head" id="pairsHead">
+        <div>
+          <h2>ตรวจคู่รูป <span class="count" id="pairCount">(0 คู่)</span></h2>
+          <p class="muted small">รูปคี่ = หน้า · รูปคู่ = หลัง · ตรวจความถูกต้องก่อนสร้างไฟล์</p>
+        </div>
+        <div class="pairs-tools">
+          <span class="legend"><i class="swatch sw-front"></i> หน้า</span>
+          <span class="legend"><i class="swatch sw-back"></i> หลัง</span>
+        </div>
+      </div>
+
+      <div class="pair-grid" id="pairGrid"></div>
+      <div class="empty hidden" id="pairEmpty">
+        <svg class="icon" aria-hidden="true"><use href="#i-images"></use></svg>
+        <p>ยังไม่มีรูปในงานนี้</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- pair viewer -->
+<div class="modal viewer hidden" id="modalViewer" role="dialog" aria-modal="true" aria-labelledby="viewerTitle">
+  <div class="viewer-card">
+    <div class="viewer-head">
+      <div class="viewer-title">
+        <h2 id="viewerTitle">ตรวจคู่ที่ 01</h2>
+        <span class="muted small" id="viewerMeta">หน้า + หลัง</span>
+      </div>
+      <div class="viewer-tools">
+        <button class="icon-btn" type="button" id="btnViewerSwap" aria-label="สลับหน้า–หลัง" title="สลับหน้า–หลัง">
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow-left-right"></use></svg>
+        </button>
+        <button class="icon-btn" type="button" id="btnViewerExclude" aria-label="ซ่อนคู่นี้" title="ซ่อนคู่นี้">
+          <svg class="icon" aria-hidden="true"><use href="#i-eye-off"></use></svg>
+        </button>
+        <button class="icon-btn" type="button" id="btnViewerClose" aria-label="ปิด" title="ปิด">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+    </div>
+    <div class="viewer-stage">
+      <figure class="viewer-side" data-side="front">
+        <div class="viewer-imgwrap">
+          <img id="viewerFront" alt="">
+          <span class="viewer-empty hidden">ไม่มีรูปหน้า</span>
+        </div>
+        <figcaption>หน้า</figcaption>
+        <button class="viewer-rotate" type="button" id="btnViewerRotateFront" aria-label="หมุนหน้า 90 องศา" title="หมุนหน้า 90°">
+          <svg class="icon" aria-hidden="true"><use href="#i-rotate-cw"></use></svg>
+        </button>
+      </figure>
+      <figure class="viewer-side" data-side="back">
+        <div class="viewer-imgwrap">
+          <img id="viewerBack" alt="">
+          <span class="viewer-empty hidden">ไม่มีรูปหลัง</span>
+        </div>
+        <figcaption>หลัง</figcaption>
+        <button class="viewer-rotate" type="button" id="btnViewerRotateBack" aria-label="หมุนหลัง 90 องศา" title="หมุนหลัง 90°">
+          <svg class="icon" aria-hidden="true"><use href="#i-rotate-cw"></use></svg>
+        </button>
+      </figure>
+    </div>
+    <div class="viewer-foot">
+      <button class="ghost" type="button" id="btnViewerPrev" aria-label="คู่ก่อนหน้า" title="คู่ก่อนหน้า">
+        <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+        <span>ก่อนหน้า</span>
+      </button>
+      <span class="viewer-counter" id="viewerCounter" aria-live="polite">1 / 1</span>
+      <button class="ghost" type="button" id="btnViewerNext" aria-label="คู่ถัดไป" title="คู่ถัดไป">
+        <span>ถัดไป</span>
+        <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+      </button>
+    </div>
+    <p class="viewer-hint muted small">ใช้ปุ่มลูกศร ← → บนคีย์บอร์ดเพื่อเลื่อนดูคู่ก่อนหน้า/ถัดไป</p>
+  </div>
+</div>
+
+<!-- progress overlay -->
+<div class="overlay hidden" id="overlay">
+  <div class="progress-card">
+    <div class="spinner" id="progressSpinner"></div>
+    <h3 id="progressTitle">กำลังทำงาน…</h3>
+    <div class="bar" id="progressBar"><div id="barFill"></div></div>
+    <div class="muted small" id="progressText"></div>
+    <div class="progress-actions">
+      <button class="ghost hidden" id="btnOverlayClose" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        <span>ปิด</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -177,203 +368,346 @@
   "use strict";
 
   const $ = (id) => document.getElementById(id);
-  const state = { items: [], busy: false };
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+
+  const PAPER = { A4: [210, 297], Letter: [215.9, 279.4] };
+  const DEFAULT_SETTINGS = { w: 86.5, h: 121.5, gap: 6, dpi: 300, paper: "A4", fit: "cover" };
+
+  const state = {
+    items: [],            // { name, url, rot }
+    pairs: [],            // { no, front, back, excluded }
+    jobName: "งานใหม่",
+    createdAt: new Date(),
+    busy: false,
+    stale: false,
+    result: null,         // { a4: {...}, single: {...}|null }
+    resultSig: "",
+    resultContentSig: "",
+    viewerNo: null,
+    viewerReturnFocus: null,
+    thumbCache: new Map(),
+    viewCache: new Map(),
+    renderToken: 0,
+    viewerToken: 0,
+    toastTimer: null,
+  };
 
   /* ---------- helpers ---------- */
-  const natural = (a, b) =>
-    a.localeCompare(b, "th", { numeric: true, sensitivity: "base" });
+  const natural = (a, b) => a.localeCompare(b, "th", { numeric: true, sensitivity: "base" });
+  const mmToPx = (mm, dpi) => Math.max(1, Math.round((mm / 25.4) * dpi));
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const normRot = (r) => ((r % 360) + 360) % 360;
+  const clampNum = (v, fallback) => (Number.isFinite(v) ? v : fallback);
+  const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  const mmToPx = (mm, dpi) => Math.round((mm / 25.4) * dpi);
-
-  function setStatus(t) { $("status").textContent = t || ""; }
-
-  function progress(el, pct) {
-    const wrap = el.parentElement;
-    wrap.style.display = pct == null ? "none" : "block";
-    el.style.width = (pct || 0) + "%";
+  function fmtBytes(n) {
+    if (!n && n !== 0) return "—";
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+    return (n / 1024 / 1024).toFixed(2) + " MB";
   }
 
-  /* ---------- adding files ---------- */
-  function readAsDataURL(file) {
-    return new Promise((res, rej) => {
-      const r = new FileReader();
-      r.onload = () => res(r.result);
-      r.onerror = rej;
-      r.readAsDataURL(file);
-    });
+  function fmtDate(d) {
+    try {
+      return d.toLocaleDateString("th-TH", { day: "2-digit", month: "short", year: "numeric" });
+    } catch { return ""; }
   }
 
-  async function addFiles(fileList) {
-    const files = [...fileList];
-    if (!files.length) return;
-    state.busy = true;
-    progress($("bar"), 0);
-    let done = 0;
-
-    for (const f of files) {
-      const isZip = /\.zip$/i.test(f.name) || f.type === "application/zip";
-      if (isZip) {
-        try {
-          const zip = await JSZip.loadAsync(f);
-          const entries = Object.keys(zip.files)
-            .filter((n) => !zip.files[n].dir && /\.(jpe?g|png|webp|bmp)$/i.test(n))
-            .sort(natural);
-          for (const name of entries) {
-            const blob = await zip.files[name].async("blob");
-            const url = await readAsDataURL(blob);
-            state.items.push({ name, url, rot: 0, hidden: false });
-            done++;
-            progress($("bar"), Math.round((done / Math.max(1, entries.length)) * 100));
-          }
-        } catch (e) {
-          console.warn("zip error", e);
-        }
-      } else if (f.type.startsWith("image/")) {
-        const url = await readAsDataURL(f);
-        state.items.push({ name: f.name, url, rot: 0, hidden: false });
-        done++;
-      }
-      progress($("bar"), Math.round((done / files.length) * 100));
-    }
-
-    state.items.sort((a, b) => natural(a.name, b.name));
-    state.busy = false;
-    progress($("bar"), null);
-    render();
+  function toast(msg, err = false) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.className = "toast" + (err ? " err" : "");
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
   }
 
-  /* ---------- rendering ---------- */
-  function visibleItems() { return state.items.filter((i) => !i.hidden); }
-
-  function pairs() {
-    const v = visibleItems();
-    const out = [];
-    for (let i = 0; i < v.length; i += 2) out.push([v[i], v[i + 1]]);
-    return out;
-  }
-
-  function render() {
-    const wrap = $("pairs");
-    wrap.innerHTML = "";
-    const ps = pairs();
-    const total = state.items.length;
-
-    $("count").textContent = total
-      ? `${total} รูป · ${ps.length} คู่ (${ps.filter(p => p[1]).length} คู่ครบหน้า–หลัง)`
-      : "ยังไม่มีรูป";
-    $("emptyPairs").classList.toggle("hidden", ps.length > 0);
-    $("btnPdf").disabled = !ps.length;
-    $("btnPreview").disabled = !ps.length;
-
-    ps.forEach((pair, idx) => {
-      const el = document.createElement("div");
-      el.className = "pair";
-      el.innerHTML = `<div class="no">คู่ที่ ${String(idx + 1).padStart(2, "0")}</div>`;
-      const faces = document.createElement("div");
-      faces.className = "faces";
-
-      ["หน้า", "หลัง"].forEach((label, side) => {
-        const item = pair[side];
-        const cell = document.createElement("div");
-        cell.className = "face";
-        cell.innerHTML = `<div class="lbl">${label}</div>`;
-        const t = document.createElement("div");
-        t.className = "thumb";
-        if (item) {
-          const img = document.createElement("img");
-          img.src = item.url;
-          img.alt = item.name;
-          img.style.transform = `rotate(${item.rot}deg)`;
-          t.appendChild(img);
-        } else {
-          t.innerHTML = `<span class="hint">— ว่าง —</span>`;
-        }
-        cell.appendChild(t);
-
-        if (item) {
-          const tools = document.createElement("div");
-          tools.className = "tools";
-          const mk = (txt, title, fn) => {
-            const b = document.createElement("button");
-            b.textContent = txt; b.title = title; b.onclick = fn;
-            return b;
-          };
-          tools.append(
-            mk("↻", "หมุน 90°", () => { item.rot = (item.rot + 90) % 360; render(); }),
-            mk("↑", "เลื่อนขึ้น (สลับคู่)", () => move(item, -1)),
-            mk("↓", "เลื่อนลง", () => move(item, 1)),
-            mk("ซ่อน", "ซ่อนรูปนี้", () => { item.hidden = true; render(); })
-          );
-          cell.appendChild(tools);
-        }
-        faces.appendChild(cell);
-      });
-
-      el.appendChild(faces);
-      wrap.appendChild(el);
-    });
-
-    if (state.items.some((i) => i.hidden)) {
-      const note = document.createElement("div");
-      note.className = "hint";
-      note.style.gridColumn = "1/-1";
-      note.textContent = "มีรูปที่ถูกซ่อนอยู่ — กดปุ่มด้านล่างเพื่อเอากลับมา";
-      const b = document.createElement("button");
-      b.textContent = "เลิกซ่อนทั้งหมด";
-      b.onclick = () => { state.items.forEach((i) => (i.hidden = false)); render(); };
-      const row = document.createElement("div");
-      row.className = "row";
-      row.append(note, b);
-      wrap.appendChild(row);
-    }
-  }
-
-  function move(item, dir) {
-    const v = visibleItems();
-    const idx = v.indexOf(item);
-    const swapWith = v[idx + dir];
-    if (!swapWith) return;
-    const a = state.items.indexOf(item);
-    const b = state.items.indexOf(swapWith);
-    state.items[a] = swapWith;
-    state.items[b] = item;
-    render();
-  }
-
-  /* ---------- image -> canvas (crop / fit) ---------- */
   function loadImage(src) {
     return new Promise((res, rej) => {
       const img = new Image();
       img.onload = () => res(img);
-      img.onerror = rej;
+      img.onerror = () => rej(new Error("อ่านรูปไม่ได้: " + src.slice(0, 60)));
       img.src = src;
     });
   }
 
-  async function prepareCard(item, wmm, hmm, dpi, fit) {
-    const W = mmToPx(wmm, dpi);
-    const H = mmToPx(hmm, dpi);
+  function readAsDataURL(blob) {
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result);
+      r.onerror = rej;
+      r.readAsDataURL(blob);
+    });
+  }
+
+  /* ---------- theme ---------- */
+  function setTheme(t) {
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem("idcard.theme", t); } catch {}
+  }
+  $("btnTheme").addEventListener("click", () => {
+    setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+  });
+
+  /* ---------- overlay ---------- */
+  function showOverlay(title, pct, text) {
+    $("overlay").classList.remove("hidden");
+    $("progressTitle").textContent = title;
+    $("progressText").textContent = text || "";
+    const bar = $("progressBar");
+    if (pct == null) {
+      bar.classList.add("indeterminate");
+      $("barFill").style.width = "";
+    } else {
+      bar.classList.remove("indeterminate");
+      $("barFill").style.width = Math.max(0, Math.min(100, pct)) + "%";
+    }
+    document.body.classList.add("no-scroll");
+  }
+  function updateOverlay(pct, text) {
+    $("progressBar").classList.remove("indeterminate");
+    $("barFill").style.width = Math.max(0, Math.min(100, pct)) + "%";
+    if (text != null) $("progressText").textContent = text;
+  }
+  function hideOverlay() {
+    $("overlay").classList.add("hidden");
+    document.body.classList.remove("no-scroll");
+  }
+
+  /* ---------- settings / layout ---------- */
+  function readSettings() {
+    const w = clampNum(parseFloat($("setCardW").value), DEFAULT_SETTINGS.w);
+    const h = clampNum(parseFloat($("setCardH").value), DEFAULT_SETTINGS.h);
+    const gap = clampNum(parseFloat($("setGap").value), DEFAULT_SETTINGS.gap);
+    const paper = PAPER[$("setPaper").value] ? $("setPaper").value : "A4";
+    return {
+      w, h, gap,
+      dpi: parseInt($("setDpi").value, 10) || DEFAULT_SETTINGS.dpi,
+      paper,
+      fit: $("setFit").value === "contain" ? "contain" : "cover",
+      single: $("singleCard").checked,
+    };
+  }
+
+  function settingsSig(s) {
+    return [s.w, s.h, s.gap, s.dpi, s.paper, s.fit].join("|");
+  }
+
+  function contentSig() {
+    const itemSig = (it) => (it ? `${it.name}#${it.rot}` : "-");
+    return state.pairs
+      .map((p) => `${p.no}:${itemSig(p.front)}:${itemSig(p.back)}:${p.excluded ? 1 : 0}`)
+      .join("|");
+  }
+
+  function layout(s) {
+    const [pw, ph] = PAPER[s.paper] || PAPER.A4;
+    const cols = Math.floor((pw + s.gap) / (s.w + s.gap));
+    const rows = Math.floor((ph + s.gap) / (s.h + s.gap));
+    if (cols < 1 || rows < 1) return { slots: [], cols: 0, rows: 0, pw, ph, perSheet: 0 };
+    const perSheet = Math.min(4, cols * rows);
+    const gridW = cols * s.w + (cols - 1) * s.gap;
+    const gridH = rows * s.h + (rows - 1) * s.gap;
+    const ox = (pw - gridW) / 2;
+    const oy = (ph - gridH) / 2;
+    const slots = [];
+    for (let r = 0; r < rows; r++)
+      for (let c = 0; c < cols; c++)
+        slots.push({ x: ox + c * (s.w + s.gap), y: oy + r * (s.h + s.gap) });
+    return { slots: slots.slice(0, perSheet), cols, rows, pw, ph, perSheet };
+  }
+
+  function includedPairs() { return state.pairs.filter((p) => !p.excluded); }
+  function includedCards() {
+    return includedPairs().reduce((n, p) => n + (p.front ? 1 : 0) + (p.back ? 1 : 0), 0);
+  }
+
+  function updateLayoutInfo() {
+    const s = readSettings();
+    const L = layout(s);
+    const cards = includedCards();
+    const sheets = L.perSheet ? Math.ceil(cards / L.perSheet) : 0;
+    let html = `<b>${L.perSheet || 0} ใบ/แผ่น</b> · ${cards} หน้า · ${sheets || 0} แผ่น`;
+    if (!L.perSheet) {
+      html = `<span class="warn-text">ขนาดการ์ดใหญ่เกินกระดาษ</span>`;
+    } else if (L.perSheet < 2) {
+      html += `<br><span class="warn-text">พื้นที่ต่อแผ่นน้อย — แนะนำลดขนาดการ์ด</span>`;
+    }
+    $("layoutInfo").innerHTML = html;
+  }
+
+  /* ---------- adding files ---------- */
+  async function addFiles(fileList) {
+    const files = [...fileList];
+    if (!files.length) return;
+
+    const hasZip = files.some((f) => /\.zip$/i.test(f.name) || f.type === "application/zip");
+    if (hasZip) showOverlay("กำลังอ่านไฟล์…", null, "แตก ZIP และเตรียมรูป");
+
+    let added = 0;
+    try {
+      for (const f of files) {
+        const isZip = /\.zip$/i.test(f.name) || f.type === "application/zip";
+        if (isZip) {
+          const zip = await JSZip.loadAsync(f);
+          const names = Object.keys(zip.files)
+            .filter((n) => !zip.files[n].dir && /\.(jpe?g|png|webp|bmp)$/i.test(n))
+            .sort(natural);
+          for (const name of names) {
+            const blob = await zip.files[name].async("blob");
+            const url = await readAsDataURL(blob);
+            state.items.push({ name, url, rot: 0 });
+            added++;
+          }
+        } else if (f.type.startsWith("image/") || /\.(jpe?g|png|webp|bmp)$/i.test(f.name)) {
+          state.items.push({ name: f.name, url: await readAsDataURL(f), rot: 0 });
+          added++;
+        }
+      }
+    } catch (err) {
+      console.error(err);
+      toast("อ่านไฟล์ไม่สำเร็จ: " + (err.message || err), true);
+    }
+
+    if (hasZip) hideOverlay();
+    if (!added) { toast("ไม่พบรูปในไฟล์ที่เลือก", true); return; }
+
+    state.items.sort((a, b) => natural(a.name, b.name));
+    renderFileList();
+
+    if (!$("viewJob").classList.contains("hidden")) {
+      buildPairs(true);
+      renderAll();
+      markStale();
+    }
+    toast(`เพิ่ม ${added} รูปแล้ว`);
+  }
+
+  function renderFileList() {
+    const box = $("fileList");
+    const n = state.items.length;
+    if (!n) {
+      box.innerHTML = `<div class="file-item"><span class="fi-name muted">ยังไม่ได้เลือกรูป</span></div>`;
+    } else {
+      box.innerHTML = state.items.map((it, i) => `
+        <div class="file-item">
+          <img class="fi-thumb" src="${it.url}" alt="" loading="lazy">
+          <span class="fi-name">${escapeHtml(it.name)}</span>
+          <span class="fi-side">${i % 2 === 0 ? "หน้า" : "หลัง"}</span>
+          <button class="fi-x" type="button" data-remove="${i}" title="ลบรูปนี้" aria-label="ลบรูปนี้">${icon("x")}</button>
+        </div>`).join("");
+    }
+    $("btnStart").disabled = !n;
+  }
+
+  /* ---------- pair building ---------- */
+  function buildPairs(preserveExcluded = true) {
+    const excludedUrls = new Set();
+    if (preserveExcluded) {
+      for (const p of state.pairs) if (p.excluded && p.front) excludedUrls.add(p.front.url);
+    }
+    const next = [];
+    for (let i = 0; i < state.items.length; i += 2) {
+      const front = state.items[i];
+      const back = state.items[i + 1] || null;
+      next.push({ no: next.length + 1, front, back, excluded: excludedUrls.has(front.url) });
+    }
+    state.pairs = next;
+  }
+
+  /* ---------- rendering ---------- */
+  function markStale() {
+    if (!state.result) return;
+    state.stale =
+      state.resultSig !== settingsSig(readSettings()) ||
+      state.resultContentSig !== contentSig();
+    renderStatusChip();
+    renderStepper();
+    renderResult();
+  }
+
+  function renderStatusChip() {
+    const el = $("jobStatus");
+    if (state.busy) { el.className = "chip rendering"; el.textContent = "กำลังสร้าง"; return; }
+    if (!state.result) { el.className = "chip"; el.textContent = "ร่าง"; return; }
+    if (state.stale) { el.className = "chip loading"; el.textContent = "ต้องสร้างใหม่"; return; }
+    el.className = "chip ready"; el.textContent = "พร้อมพิมพ์";
+  }
+
+  function renderJobMeta() {
+    $("jobName").textContent = state.jobName || "งานใหม่";
+    $("jobMeta").textContent =
+      `${state.items.length} รูป · ${state.pairs.length} คู่ · อัปโหลด · ${fmtDate(state.createdAt)}`;
+  }
+
+  function renderStepper() {
+    const s = readSettings();
+    const hasImages = state.items.length > 0;
+    const hasPairs = state.pairs.length > 0;
+    const fresh = !!state.result && !state.stale;
+    const active = fresh ? 4 : hasPairs ? 3 : hasImages ? 2 : 1;
+    const included = includedPairs().length;
+
+    const done = {
+      1: hasImages,
+      2: hasPairs,
+      3: !!state.result,
+      4: fresh,
+    };
+    const metas = {
+      1: `${state.items.length} รูป`,
+      2: hasPairs ? `${s.w}×${s.h} มม.` : "รอตั้งค่า",
+      3: hasPairs ? `${included} คู่ที่ใช้` : "รอตรวจ",
+      4: fresh ? "พร้อมดาวน์โหลด" : state.result ? "ต้องสร้างใหม่" : "ยังไม่สร้าง",
+    };
+    const titles = {
+      1: "เพิ่มรูป",
+      2: "ตั้งค่าขนาดและกระดาษ",
+      3: "ตรวจคู่หน้า–หลัง",
+      4: fresh ? "ไปที่ไฟล์ดาวน์โหลด" : "ไปที่ปุ่มสร้างไฟล์",
+    };
+
+    $$(".step", $("jobStepper")).forEach((btn) => {
+      const n = Number(btn.dataset.step);
+      btn.classList.toggle("is-done", !!done[n] && n !== active);
+      btn.classList.toggle("is-active", n === active);
+      btn.classList.remove("is-error");
+      if (n === active) btn.setAttribute("aria-current", "step");
+      else btn.removeAttribute("aria-current");
+      const meta = btn.querySelector("small");
+      if (meta) meta.textContent = metas[n];
+      btn.title = titles[n];
+    });
+  }
+
+  function renderAll() {
+    renderJobMeta();
+    renderStatusChip();
+    renderStepper();
+    updateLayoutInfo();
+    renderPairs();
+    renderResult();
+  }
+
+  /* ---------- card drawing ---------- */
+  async function drawCard(item, W, H, fit) {
     const img = await loadImage(item.url);
-
-    const rot = ((item.rot % 360) + 360) % 360;
-
-    // 1) draw the source rotated into an upright canvas
+    const rot = normRot(item.rot);
     const swap = rot === 90 || rot === 270;
     const rw = swap ? img.naturalHeight : img.naturalWidth;
     const rh = swap ? img.naturalWidth : img.naturalHeight;
 
     const rc = document.createElement("canvas");
-    rc.width = rw; rc.height = rh;
+    rc.width = Math.max(1, rw); rc.height = Math.max(1, rh);
     const rctx = rc.getContext("2d");
     rctx.imageSmoothingQuality = "high";
-    rctx.translate(rw / 2, rh / 2);
+    rctx.translate(rc.width / 2, rc.height / 2);
     rctx.rotate((rot * Math.PI) / 180);
     rctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
 
-    // 2) scale it into the card frame
-    const canvas = document.createElement("canvas");
-    canvas.width = W; canvas.height = H;
-    const ctx = canvas.getContext("2d");
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    const ctx = c.getContext("2d");
     ctx.imageSmoothingQuality = "high";
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, W, H);
@@ -381,197 +715,616 @@
     const scale = fit === "cover" ? Math.max(W / rw, H / rh) : Math.min(W / rw, H / rh);
     const dw = rw * scale, dh = rh * scale;
     ctx.drawImage(rc, (W - dw) / 2, (H - dh) / 2, dw, dh);
-
-    return { data: canvas.toDataURL("image/jpeg", 0.92), w: wmm, h: hmm };
+    return c;
   }
 
-  /* ---------- layout ---------- */
-  const A4 = { w: 210, h: 297 };
-
-  function layout(wmm, hmm, gap) {
-    const cols = Math.max(1, Math.floor((A4.w + gap) / (wmm + gap)));
-    const rows = Math.max(1, Math.floor((A4.h + gap) / (hmm + gap)));
-    const perSheet = Math.min(4, cols * rows);
-    const gridW = cols * wmm + (cols - 1) * gap;
-    const gridH = rows * hmm + (rows - 1) * gap;
-    const ox = (A4.w - gridW) / 2;
-    const oy = (A4.h - gridH) / 2;
-    const slots = [];
-    for (let r = 0; r < rows; r++)
-      for (let c = 0; c < cols; c++)
-        slots.push({ x: ox + c * (wmm + gap), y: oy + r * (hmm + gap) });
-    return { slots: slots.slice(0, perSheet), cols, rows };
+  async function thumbUrl(item) {
+    const key = item.url + "|" + item.rot + "|thumb";
+    if (state.thumbCache.has(key)) return state.thumbCache.get(key);
+    const c = await drawCard(item, 300, 420, "cover");
+    const url = c.toDataURL("image/jpeg", 0.82);
+    state.thumbCache.set(key, url);
+    return url;
   }
 
+  async function viewUrl(item) {
+    const key = item.url + "|" + item.rot + "|view";
+    if (state.viewCache.has(key)) return state.viewCache.get(key);
+    const img = await loadImage(item.url);
+    const swap = normRot(item.rot) === 90 || normRot(item.rot) === 270;
+    let w = swap ? img.naturalHeight : img.naturalWidth;
+    let h = swap ? img.naturalWidth : img.naturalHeight;
+    const max = 1100;
+    const sc = Math.min(1, max / Math.max(w, h));
+    w = Math.max(1, Math.round(w * sc));
+    h = Math.max(1, Math.round(h * sc));
+    const c = await drawCard(item, w, h, "contain");
+    const url = c.toDataURL("image/jpeg", 0.9);
+    state.viewCache.set(key, url);
+    return url;
+  }
+
+  async function prepareCard(item, wmm, hmm, dpi, fit) {
+    const W = mmToPx(wmm, dpi);
+    const H = mmToPx(hmm, dpi);
+    const c = await drawCard(item, W, H, fit);
+    return c.toDataURL("image/jpeg", 0.92);
+  }
+
+  /* ---------- pair grid ---------- */
+  async function pairHtml(p) {
+    const frontThumb = p.front ? await thumbUrl(p.front) : "";
+    const backThumb = p.back ? await thumbUrl(p.back) : "";
+
+    const front = p.front
+      ? `<figure class="thumb front">
+           <img loading="lazy" src="${frontThumb}" alt="หน้า คู่ที่ ${p.no}" title="ดูรูปใหญ่ คู่ที่ ${p.no}">
+           <figcaption>หน้า</figcaption>
+           <div class="thumb-tools">
+             <button type="button" data-act="view" title="ดูคู่ที่ ${p.no} แบบเต็ม" aria-label="ดูคู่ที่ ${p.no} แบบเต็ม">${icon("maximize-2")}</button>
+             <button type="button" data-act="rotate" data-side="front" title="หมุนหน้า 90°" aria-label="หมุนหน้า 90 องศา">${icon("rotate-cw")}</button>
+           </div>
+         </figure>`
+      : `<figure class="thumb front empty-side"><figcaption>หน้า</figcaption>ไม่มีรูปหน้า</figure>`;
+
+    const back = p.back
+      ? `<figure class="thumb back">
+           <img loading="lazy" src="${backThumb}" alt="หลัง คู่ที่ ${p.no}" title="ดูรูปใหญ่ คู่ที่ ${p.no}">
+           <figcaption>หลัง</figcaption>
+           <div class="thumb-tools">
+             <button type="button" data-act="view" title="ดูคู่ที่ ${p.no} แบบเต็ม" aria-label="ดูคู่ที่ ${p.no} แบบเต็ม">${icon("maximize-2")}</button>
+             <button type="button" data-act="rotate" data-side="back" title="หมุนหลัง 90°" aria-label="หมุนหลัง 90 องศา">${icon("rotate-cw")}</button>
+           </div>
+         </figure>`
+      : `<figure class="thumb back empty-side"><figcaption>หลัง</figcaption>ไม่มีรูปหลัง</figure>`;
+
+    const kind = p.excluded ? "ซ่อนอยู่" : (p.back ? "หน้า + หลัง" : "หน้าเดียว");
+    return `
+      <article class="pair ${p.excluded ? "is-excluded" : ""}" data-no="${p.no}">
+        <div class="pair-top">
+          <span class="pair-no">คู่ที่ ${pad2(p.no)}</span>
+          <span class="pair-kind">${kind}</span>
+        </div>
+        <div class="thumbs">${front}${back}</div>
+        <div class="pair-actions">
+          <button type="button" data-act="swap" ${p.back ? "" : "disabled"}>${icon("arrow-left-right")}<span>สลับ</span></button>
+          <button type="button" data-act="exclude">${icon(p.excluded ? "eye" : "eye-off")}<span>${p.excluded ? "นำกลับ" : "ซ่อน"}</span></button>
+        </div>
+      </article>`;
+  }
+
+  async function renderPairs() {
+    const token = ++state.renderToken;
+    const grid = $("pairGrid");
+    $("pairCount").textContent = `(${state.pairs.length} คู่)`;
+    $("pairEmpty").classList.toggle("hidden", state.pairs.length > 0);
+    if (!state.pairs.length) { grid.innerHTML = ""; return; }
+    const cards = await Promise.all(state.pairs.map(pairHtml));
+    if (token !== state.renderToken) return;
+    grid.innerHTML = cards.join("");
+  }
+
+  /* ---------- viewer ---------- */
+  function openViewer(no) {
+    if (!state.pairs.length) return;
+    state.viewerNo = no;
+    state.viewerReturnFocus = document.activeElement;
+    renderViewer();
+    $("modalViewer").classList.remove("hidden");
+    document.body.classList.add("no-scroll");
+    setTimeout(() => $("btnViewerClose").focus(), 30);
+  }
+
+  function closeViewer() {
+    if ($("modalViewer").classList.contains("hidden")) return;
+    $("modalViewer").classList.add("hidden");
+    document.body.classList.remove("no-scroll");
+    state.viewerNo = null;
+    if (state.viewerReturnFocus && typeof state.viewerReturnFocus.focus === "function") {
+      state.viewerReturnFocus.focus({ preventScroll: true });
+    }
+    state.viewerReturnFocus = null;
+  }
+
+  function viewerStep(delta) {
+    const idx = state.pairs.findIndex((p) => p.no === state.viewerNo);
+    if (idx < 0) return;
+    const next = (idx + delta + state.pairs.length) % state.pairs.length;
+    state.viewerNo = state.pairs[next].no;
+    renderViewer();
+  }
+
+  async function setViewerSide(side, item, alt) {
+    const img = side === "front" ? $("viewerFront") : $("viewerBack");
+    const empty = img.parentElement.querySelector(".viewer-empty");
+    const rotate = side === "front" ? $("btnViewerRotateFront") : $("btnViewerRotateBack");
+    if (item) {
+      img.src = await viewUrl(item);
+      img.alt = alt;
+      img.classList.remove("hidden");
+      empty.classList.add("hidden");
+      rotate.disabled = false;
+      rotate.style.visibility = "";
+    } else {
+      img.removeAttribute("src");
+      img.alt = "";
+      img.classList.add("hidden");
+      empty.classList.remove("hidden");
+      rotate.disabled = true;
+      rotate.style.visibility = "hidden";
+    }
+  }
+
+  async function renderViewer() {
+    if (state.viewerNo == null) return;
+    const token = ++state.viewerToken;
+    const idx = state.pairs.findIndex((p) => p.no === state.viewerNo);
+    if (idx < 0) { closeViewer(); return; }
+    const p = state.pairs[idx];
+    const kind = p.excluded ? "ซ่อนอยู่" : (p.back ? "หน้า + หลัง" : "หน้าเดียว");
+    $("viewerTitle").textContent = `ตรวจคู่ที่ ${pad2(p.no)}`;
+    $("viewerMeta").textContent = `${kind} · ${idx + 1} จาก ${state.pairs.length} คู่`;
+    $("viewerCounter").textContent = `${idx + 1} / ${state.pairs.length}`;
+
+    $$("#modalViewer .viewer-side").forEach((fig) => fig.classList.toggle("is-excluded", !!p.excluded));
+
+    await setViewerSide("front", p.front, `หน้า คู่ที่ ${p.no}`);
+    await setViewerSide("back", p.back, `หลัง คู่ที่ ${p.no}`);
+    if (token !== state.viewerToken) return;
+
+    $("btnViewerSwap").disabled = !p.back;
+    const ex = $("btnViewerExclude");
+    ex.innerHTML = icon(p.excluded ? "eye" : "eye-off");
+    ex.setAttribute("aria-label", p.excluded ? "นำคู่นี้กลับมา" : "ซ่อนคู่นี้");
+    ex.title = p.excluded ? "นำคู่นี้กลับมา" : "ซ่อนคู่นี้";
+    $("btnViewerPrev").disabled = state.pairs.length < 2;
+    $("btnViewerNext").disabled = state.pairs.length < 2;
+  }
+
+  /* ---------- result ---------- */
+  function revokeResult() {
+    if (!state.result) return;
+    for (const k of ["a4", "single"]) {
+      if (state.result[k] && state.result[k].url) URL.revokeObjectURL(state.result[k].url);
+    }
+  }
+
+  function renderResult() {
+    const box = $("resultBox");
+    const r = state.result;
+    if (!r) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+
+    const s = readSettings();
+    const cards = [];
+    cards.push(`<a class="dl-card" href="${r.a4.url}" download="${r.a4.name}">
+      <div class="dl-title">${icon("file-text")}<span>PDF ${escapeHtml(r.a4.paper)} 4-up</span></div>
+      <div class="dl-sub">${r.a4.pages} แผ่น · ${r.a4.cards} หน้า · ${fmtBytes(r.a4.bytes)}</div>
+      <div class="dl-go"><span>ดาวน์โหลด</span>${icon("download")}</div>
+    </a>`);
+    if (r.single) {
+      cards.push(`<a class="dl-card" href="${r.single.url}" download="${r.single.name}">
+        <div class="dl-title">${icon("credit-card")}<span>PDF การ์ดเดี่ยว</span></div>
+        <div class="dl-sub">${r.single.cards} หน้า · ${s.w}×${s.h} มม. · ${fmtBytes(r.single.bytes)}</div>
+        <div class="dl-go"><span>ดาวน์โหลด</span>${icon("download")}</div>
+      </a>`);
+    }
+
+    box.innerHTML = `
+      <div class="result-head">
+        <div>
+          <h3>ไฟล์พร้อมพิมพ์</h3>
+          <p class="muted small">สร้างเสร็จใน ${r.elapsed || 0} วินาที · ${r.a4.pairs} คู่ · ${r.a4.cards} หน้า</p>
+        </div>
+        <span class="chip ${state.stale ? "loading" : "ready"}">${state.stale ? "ต้องสร้างใหม่" : "พร้อมพิมพ์"}</span>
+      </div>
+      <div class="result-grid">${cards.join("")}</div>
+      ${state.stale ? `<p class="sheet-note warn-text warn-note">ค่าเปลี่ยนแปลงหลังสร้างไฟล์ — กด “สร้างไฟล์พิมพ์” อีกครั้ง</p>` : ""}
+      <p class="sheet-note">พิมพ์ที่ <b>100% (Actual size)</b> · กระดาษโฟโต้ 200–300 g/m² · ตัดตามรอยตัด · ประกบหน้า/หลังให้ด้านพิมพ์ออกนอก</p>`;
+    box.classList.remove("hidden");
+  }
+
+  /* ---------- PDF ---------- */
   function cropMarks(doc, x, y, w, h) {
-    const L = 4;
-    doc.setDrawColor(190);
-    doc.setLineWidth(0.15);
-    // corners
-    const corners = [
-      [x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1],
-    ];
-    corners.forEach(([cx, cy, sx, sy]) => {
-      doc.line(cx, cy, cx + L * sx, cy);
-      doc.line(cx, cy, cx, cy + L * sy);
-    });
+    // L-shaped marks 1 mm outside each corner (same idea as the desktop app)
+    const off = 1;
+    const mark = 3;
+    doc.setDrawColor(150);
+    doc.setLineWidth(0.2);
+    doc.line(x - off - mark, y - off, x - off, y - off);
+    doc.line(x - off, y - off - mark, x - off, y - off);
+
+    doc.line(x + w + off, y - off, x + w + off + mark, y - off);
+    doc.line(x + w + off, y - off - mark, x + w + off, y - off);
+
+    doc.line(x - off - mark, y + h + off, x - off, y + h + off);
+    doc.line(x - off, y + h + off, x - off, y + h + off + mark);
+
+    doc.line(x + w + off, y + h + off, x + w + off + mark, y + h + off);
+    doc.line(x + w + off, y + h + off, x + w + off, y + h + off + mark);
   }
+
+  function pdfFormat(paper) { return paper === "Letter" ? "letter" : "a4"; }
 
   async function buildPdf() {
     if (state.busy) return;
+    const s = readSettings();
+    const L = layout(s);
+    const inc = includedPairs();
+    const cards = includedCards();
+
+    if (!state.pairs.length) { toast("ยังไม่มีรูปให้สร้าง", true); return; }
+    if (!cards) { toast("ทุกคู่ถูกซ่อนอยู่ — เปิดอย่างน้อย 1 คู่ก่อน", true); return; }
+    if (!L.perSheet) { toast("ขนาดการ์ดใหญ่เกินกระดาษ", true); return; }
+
     state.busy = true;
-    $("btnPdf").disabled = true;
+    $("btnRender").disabled = true;
     $("btnPreview").disabled = true;
+    renderStatusChip();
+    renderStepper();
 
-    const wmm = parseFloat($("cw").value) || 86.5;
-    const hmm = parseFloat($("ch").value) || 121.5;
-    const gap = parseFloat($("gap").value) || 0;
-    const dpi = parseInt($("dpi").value, 10) || 300;
-    const fit = $("fit").value;
-    const marks = $("marks").value === "marks";
+    const t0 = performance.now();
+    showOverlay("กำลังสร้างไฟล์พิมพ์…", 0, "เตรียมหน้าแรก");
 
-    const ps = pairs();
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
-    const L = layout(wmm, hmm, gap);
+    try {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: "mm", format: pdfFormat(s.paper), orientation: "portrait" });
+      const pairsPerSheet = Math.max(1, Math.floor(L.perSheet / 2));
+      const groups = [];
+      for (let i = 0; i < inc.length; i += pairsPerSheet) groups.push(inc.slice(i, i + pairsPerSheet));
 
-    // 2 pairs per sheet (4 cards)
-    const perSheet = L.slots.length;
-    const groups = [];
-    for (let i = 0; i < ps.length; i += Math.max(1, Math.floor(perSheet / 2)))
-      groups.push(ps.slice(i, i + Math.max(1, Math.floor(perSheet / 2))));
+      let done = 0;
+      let first = true;
 
-    let first = true;
-    let done = 0;
-    const totalWork = ps.reduce((n, p) => n + p.filter(Boolean).length, 0) || 1;
+      for (const group of groups) {
+        if (!first) doc.addPage(pdfFormat(s.paper), "portrait");
+        first = false;
+        let slot = 0;
 
-    for (const group of groups) {
-      if (!first) doc.addPage("a4", "portrait");
-      first = false;
-      let slot = 0;
+        for (const pair of group) {
+          for (const side of ["front", "back"]) {
+            const item = pair[side];
+            if (!item) { slot++; continue; }
+            const pos = L.slots[slot];
+            if (!pos) { slot++; continue; }
 
-      for (const pair of group) {
-        const pairNo = ps.indexOf(pair) + 1;
-        for (let side = 0; side < 2; side++) {
-          const item = pair[side];
-          if (!item) { slot++; continue; }
-          const s = L.slots[slot];
-          if (!s) { slot++; continue; }
-          const card = await prepareCard(item, wmm, hmm, dpi, fit);
-          doc.addImage(card.data, "JPEG", s.x, s.y, wmm, hmm, undefined, "FAST");
-          if (marks) cropMarks(doc, s.x, s.y, wmm, hmm);
-          doc.setFontSize(5.5);
-          doc.setTextColor(150);
-          doc.text(
-            `${String(pairNo).padStart(2, "0")} ${side === 0 ? "หน้า" : "หลัง"}`,
-            s.x + wmm / 2, s.y + hmm + 2.6, { align: "center" }
-          );
-          slot++;
-          done++;
-          progress($("bar2"), Math.round((done / totalWork) * 100));
-          setStatus(`กำลังสร้าง ${done}/${totalWork} รูป`);
+            const cardData = await prepareCard(item, s.w, s.h, s.dpi, s.fit);
+            doc.addImage(cardData, "JPEG", pos.x, pos.y, s.w, s.h, undefined, "FAST");
+            cropMarks(doc, pos.x, pos.y, s.w, s.h);
+            if (pos.y + s.h + 4 <= L.ph) {
+              doc.setFontSize(5.5);
+              doc.setTextColor(150);
+              doc.text(`${pad2(pair.no)} ${side === "front" ? "FRONT" : "BACK"}`,
+                pos.x + s.w / 2, pos.y + s.h + 2.8, { align: "center" });
+            }
+            slot++;
+            done++;
+            updateOverlay(Math.round((done / cards) * 100), `กำลังสร้าง ${done}/${cards} รูป`);
+          }
         }
       }
-    }
 
-    const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
+      const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
+      const a4Blob = doc.output("blob");
+      const a4Name = `cards-${s.paper.toLowerCase()}-${stamp}.pdf`;
 
-    if ($("single").checked) {
-      const sdoc = new jsPDF({ unit: "mm", format: [wmm, hmm], orientation: wmm > hmm ? "landscape" : "portrait" });
-      let i = 0;
-      for (const pair of ps) {
-        for (const item of pair) {
-          if (!item) continue;
-          if (i > 0) sdoc.addPage([wmm, hmm], wmm > hmm ? "landscape" : "portrait");
-          const card = await prepareCard(item, wmm, hmm, dpi, fit);
-          sdoc.addImage(card.data, "JPEG", 0, 0, wmm, hmm, undefined, "FAST");
-          i++;
+      let single = null;
+      if (s.single) {
+        updateOverlay(100, "กำลังสร้าง PDF การ์ดเดี่ยว…");
+        const sdoc = new jsPDF({
+          unit: "mm",
+          format: [s.w, s.h],
+          orientation: s.w > s.h ? "landscape" : "portrait",
+        });
+        let firstCard = true;
+        for (const pair of inc) {
+          for (const side of ["front", "back"]) {
+            const item = pair[side];
+            if (!item) continue;
+            if (!firstCard) sdoc.addPage([s.w, s.h], s.w > s.h ? "landscape" : "portrait");
+            firstCard = false;
+            const cardData = await prepareCard(item, s.w, s.h, s.dpi, s.fit);
+            sdoc.addImage(cardData, "JPEG", 0, 0, s.w, s.h, undefined, "FAST");
+          }
         }
+        const blob = sdoc.output("blob");
+        single = {
+          url: URL.createObjectURL(blob),
+          name: `cards-single-${stamp}.pdf`,
+          bytes: blob.size,
+          pages: sdoc.getNumberOfPages(),
+          cards,
+        };
       }
-      sdoc.save(`cards-single-${stamp}.pdf`);
+
+      revokeResult();
+      state.result = {
+        a4: {
+          url: URL.createObjectURL(a4Blob),
+          name: a4Name,
+          bytes: a4Blob.size,
+          pages: doc.getNumberOfPages(),
+          cards,
+          pairs: inc.length,
+          paper: s.paper,
+        },
+        single,
+        elapsed: Math.max(1, Math.round((performance.now() - t0) / 1000)),
+      };
+      state.resultSig = settingsSig(s);
+      state.resultContentSig = contentSig();
+      state.stale = false;
+
+      hideOverlay();
+      state.busy = false;
+      $("btnRender").disabled = false;
+      $("btnPreview").disabled = false;
+      renderAll();
+
+      // auto download the A4 PDF
+      const a = document.createElement("a");
+      a.href = state.result.a4.url;
+      a.download = a4Name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => a.remove(), 1500);
+
+      toast(`สร้างเสร็จ · ${state.result.a4.pages} แผ่น`);
+    } catch (err) {
+      console.error(err);
+      hideOverlay();
+      state.busy = false;
+      $("btnRender").disabled = false;
+      $("btnPreview").disabled = false;
+      renderStatusChip();
+      renderStepper();
+      toast("สร้าง PDF ไม่สำเร็จ: " + (err.message || err), true);
     }
-
-    const blobUrl = doc.output("bloburl");
-    const name = `cards-a4-${stamp}.pdf`;
-    window.__pdfInfo = { pages: doc.getNumberOfPages(), bytes: doc.output("arraybuffer").byteLength, name };
-    const a = document.createElement("a");
-    a.href = blobUrl;
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => a.remove(), 1500);
-
-    setStatus("");
-    const st = $("status");
-    st.textContent = `เสร็จแล้ว · ${ps.length} คู่ · ${doc.getNumberOfPages()} แผ่น — `;
-    const link = document.createElement("a");
-    link.href = blobUrl;
-    link.download = name;
-    link.textContent = "ดาวน์โหลดอีกครั้ง";
-    link.style.color = "var(--accent)";
-    st.appendChild(link);
-    progress($("bar2"), null);
-    state.busy = false;
-    $("btnPdf").disabled = false;
-    $("btnPreview").disabled = false;
   }
 
   async function buildPreview() {
     if (state.busy) return;
+    const s = readSettings();
+    const L = layout(s);
+    const inc = includedPairs();
+    if (!inc.length || !L.perSheet) { toast("ยังไม่มีรูปให้ดูตัวอย่าง", true); return; }
+
     state.busy = true;
-    setStatus("กำลังสร้างตัวอย่าง…");
-    const wmm = parseFloat($("cw").value) || 86.5;
-    const hmm = parseFloat($("ch").value) || 121.5;
-    const gap = parseFloat($("gap").value) || 0;
-    const dpi = Math.min(parseInt($("dpi").value, 10) || 300, 200);
-    const fit = $("fit").value;
-    const marks = $("marks").value === "marks";
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ unit: "mm", format: "a4" });
-    const L = layout(wmm, hmm, gap);
-    const group = pairs().slice(0, 2);
-    let slot = 0;
-    for (const pair of group) {
-      for (const item of pair) {
-        if (!item) { slot++; continue; }
-        const s = L.slots[slot];
-        if (!s) { slot++; continue; }
-        const card = await prepareCard(item, wmm, hmm, dpi, fit);
-        doc.addImage(card.data, "JPEG", s.x, s.y, wmm, hmm, undefined, "FAST");
-        if (marks) cropMarks(doc, s.x, s.y, wmm, hmm);
-        slot++;
+    $("btnRender").disabled = true;
+    $("btnPreview").disabled = true;
+    showOverlay("กำลังสร้างตัวอย่าง…", null, "เตรียมแผ่นแรก");
+
+    try {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: "mm", format: pdfFormat(s.paper), orientation: "portrait" });
+      const pairsPerSheet = Math.max(1, Math.floor(L.perSheet / 2));
+      const group = inc.slice(0, pairsPerSheet);
+      const dpi = Math.min(s.dpi, 200);
+      let slot = 0;
+
+      for (const pair of group) {
+        for (const side of ["front", "back"]) {
+          const item = pair[side];
+          if (!item) { slot++; continue; }
+          const pos = L.slots[slot];
+          if (!pos) { slot++; continue; }
+          const cardData = await prepareCard(item, s.w, s.h, dpi, s.fit);
+          doc.addImage(cardData, "JPEG", pos.x, pos.y, s.w, s.h, undefined, "FAST");
+          cropMarks(doc, pos.x, pos.y, s.w, s.h);
+          slot++;
+        }
       }
+
+      const url = doc.output("bloburl");
+      window.open(url, "_blank", "noopener");
+      hideOverlay();
+      state.busy = false;
+      $("btnRender").disabled = false;
+      $("btnPreview").disabled = false;
+      toast("เปิดตัวอย่างในแท็บใหม่แล้ว");
+    } catch (err) {
+      console.error(err);
+      hideOverlay();
+      state.busy = false;
+      $("btnRender").disabled = false;
+      $("btnPreview").disabled = false;
+      toast("สร้างตัวอย่างไม่สำเร็จ: " + (err.message || err), true);
     }
-    const a = document.createElement("a");
-    a.href = doc.output("bloburl");
-    a.target = "_blank";
-    a.rel = "noopener";
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => a.remove(), 1500);
-    setStatus("เปิดตัวอย่างในแท็บใหม่แล้ว");
-    state.busy = false;
   }
 
-  /* ---------- wire up ---------- */
-  const drop = $("drop");
-  drop.onclick = () => $("file").click();
-  $("file").onchange = (e) => { addFiles(e.target.files); e.target.value = ""; };
+  /* ---------- view switching ---------- */
+  function enterJob() {
+    state.jobName = $("uploadName").value.trim() || "งานใหม่";
+    state.createdAt = new Date();
+    buildPairs(false);
+    $("viewHome").classList.add("hidden");
+    $("viewJob").classList.remove("hidden");
+    $("btnGlobalBack").classList.remove("hidden");
+    renderAll();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
+  function goHome() {
+    $("viewJob").classList.add("hidden");
+    $("viewHome").classList.remove("hidden");
+    $("btnGlobalBack").classList.add("hidden");
+    renderFileList();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* ---------- events: files ---------- */
+  const dropzone = $("dropzone");
+  dropzone.addEventListener("click", () => $("fileInput").click());
+  dropzone.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("fileInput").click(); }
+  });
   ["dragenter", "dragover"].forEach((ev) =>
-    drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("hot"); })
+    dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add("is-over"); })
   );
   ["dragleave", "drop"].forEach((ev) =>
-    drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("hot"); })
+    dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove("is-over"); })
   );
-  drop.addEventListener("drop", (e) => addFiles(e.dataTransfer.files));
+  dropzone.addEventListener("drop", (e) => addFiles(e.dataTransfer.files));
 
-  $("btnSort").onclick = () => { state.items.sort((a, b) => natural(a.name, b.name)); render(); };
-  $("btnClear").onclick = () => { state.items = []; render(); setStatus(""); };
-  $("btnPdf").onclick = buildPdf;
-  $("btnPreview").onclick = buildPreview;
+  $$(".source-card[data-off]").forEach((btn) => {
+    btn.addEventListener("click", () =>
+      toast("เวอร์ชันเว็บใช้ได้เฉพาะอัปโหลดรูป/ZIP — โฟลเดอร์และสแกนต้องใช้โปรแกรมบนคอมพิวเตอร์")
+    );
+  });
 
-  render();
+  $("fileInput").addEventListener("change", (e) => { addFiles(e.target.files); e.target.value = ""; });
+  $("cameraInput").addEventListener("change", (e) => { addFiles(e.target.files); e.target.value = ""; });
+  $("btnCamera").addEventListener("click", () => $("cameraInput").click());
+  $("btnAddMore").addEventListener("click", () => $("fileInput").click());
+
+  $("fileList").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-remove]");
+    if (!btn) return;
+    const i = Number(btn.dataset.remove);
+    state.items.splice(i, 1);
+    renderFileList();
+    if (!$("viewJob").classList.contains("hidden")) {
+      buildPairs(true);
+      renderAll();
+      markStale();
+    }
+  });
+
+  $("btnStart").addEventListener("click", () => {
+    if (!state.items.length) return;
+    enterJob();
+  });
+
+  $("brandLink").addEventListener("click", (e) => { e.preventDefault(); goHome(); });
+  $("btnGlobalBack").addEventListener("click", goHome);
+
+  $("uploadName").addEventListener("input", () => {
+    if (!$("viewJob").classList.contains("hidden")) {
+      state.jobName = $("uploadName").value.trim() || "งานใหม่";
+      $("jobName").textContent = state.jobName;
+    }
+  });
+
+  /* ---------- events: stepper ---------- */
+  $("jobStepper").addEventListener("click", (e) => {
+    const btn = e.target.closest(".step");
+    if (!btn) return;
+    const step = Number(btn.dataset.step);
+    if (step === 1) { $("fileInput").click(); return; }
+    if (step === 4) {
+      if (state.result && !state.stale) {
+        $("resultBox").scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      const rb = $("btnRender");
+      rb.scrollIntoView({ behavior: "smooth", block: "center" });
+      rb.classList.remove("flash");
+      void rb.offsetWidth;
+      rb.classList.add("flash");
+      setTimeout(() => rb.classList.remove("flash"), 1200);
+      if (!rb.disabled) rb.focus({ preventScroll: true });
+      return;
+    }
+    const target = step === 2 ? "#jobToolbar" : "#pairsHead";
+    const el = document.querySelector(target);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  /* ---------- events: settings ---------- */
+  const settingsIds = ["setCardW", "setCardH", "setGap", "setDpi", "setPaper", "setFit", "singleCard"];
+  for (const id of settingsIds) {
+    const el = $(id);
+    el.addEventListener("input", onSettingsChange);
+    el.addEventListener("change", onSettingsChange);
+  }
+  function onSettingsChange() {
+    updateLayoutInfo();
+    markStale();
+  }
+
+  /* ---------- events: pair grid ---------- */
+  $("pairGrid").addEventListener("click", (e) => {
+    const img = e.target.closest(".thumb img");
+    if (img) {
+      const card = img.closest(".pair");
+      if (card) openViewer(Number(card.dataset.no));
+      return;
+    }
+    const btn = e.target.closest("button[data-act]");
+    if (!btn || btn.disabled) return;
+    const card = btn.closest(".pair");
+    const p = state.pairs.find((x) => x.no === Number(card.dataset.no));
+    if (!p) return;
+    const act = btn.dataset.act;
+
+    if (act === "view") { openViewer(p.no); return; }
+    if (act === "rotate") {
+      const item = btn.dataset.side === "back" ? p.back : p.front;
+      if (item) item.rot = (item.rot + 90) % 360;
+    } else if (act === "swap") {
+      if (p.back) { const t = p.front; p.front = p.back; p.back = t; }
+    } else if (act === "exclude") {
+      p.excluded = !p.excluded;
+    }
+
+    markStale();
+    renderPairs();
+    renderStepper();
+    updateLayoutInfo();
+    if (state.viewerNo === p.no) renderViewer();
+  });
+
+  /* ---------- events: viewer ---------- */
+  $("btnViewerClose").addEventListener("click", closeViewer);
+  $("modalViewer").addEventListener("click", (e) => { if (e.target === $("modalViewer")) closeViewer(); });
+  $("btnViewerPrev").addEventListener("click", () => viewerStep(-1));
+  $("btnViewerNext").addEventListener("click", () => viewerStep(1));
+  $("btnViewerSwap").addEventListener("click", () => {
+    const p = state.pairs.find((x) => x.no === state.viewerNo);
+    if (!p || !p.back) return;
+    const t = p.front; p.front = p.back; p.back = t;
+    markStale();
+    renderPairs();
+    renderViewer();
+    renderStepper();
+  });
+  $("btnViewerExclude").addEventListener("click", () => {
+    const p = state.pairs.find((x) => x.no === state.viewerNo);
+    if (!p) return;
+    p.excluded = !p.excluded;
+    markStale();
+    renderPairs();
+    renderViewer();
+    renderStepper();
+    updateLayoutInfo();
+  });
+  $("btnViewerRotateFront").addEventListener("click", () => rotateViewer("front"));
+  $("btnViewerRotateBack").addEventListener("click", () => rotateViewer("back"));
+  function rotateViewer(side) {
+    const p = state.pairs.find((x) => x.no === state.viewerNo);
+    if (!p) return;
+    const item = p[side];
+    if (!item) return;
+    item.rot = (item.rot + 90) % 360;
+    markStale();
+    renderPairs();
+    renderViewer();
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if ($("modalViewer").classList.contains("hidden")) return;
+    if (e.key === "Escape") { e.preventDefault(); closeViewer(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); viewerStep(-1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); viewerStep(1); }
+  });
+
+  /* ---------- events: render ---------- */
+  $("btnRender").addEventListener("click", buildPdf);
+  $("btnPreview").addEventListener("click", buildPreview);
+
+  /* ---------- boot ---------- */
+  renderFileList();
+  renderStepper();
+  updateLayoutInfo();
 })();
 </script>
 </body>
