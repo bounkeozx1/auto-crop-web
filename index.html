@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ID Card Studio Web — จัดบัตร 87×122 เป็น A4</title>
+<style>
+  :root{
+    --bg:#0f1216; --panel:#171c22; --panel2:#1f262e; --line:#2b333d;
+    --text:#e7edf3; --muted:#9aa7b4; --accent:#3ea6ff; --ok:#37c978; --warn:#ffb02e;
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#f4f6f9; --panel:#ffffff; --panel2:#f0f3f7; --line:#dde3ea;
+           --text:#131a21; --muted:#5c6b7a; }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font:15px/1.55 "Segoe UI", Tahoma, system-ui, sans-serif;
+  }
+  header{
+    display:flex; gap:12px; align-items:center; flex-wrap:wrap;
+    padding:16px 20px; border-bottom:1px solid var(--line); background:var(--panel);
+    position:sticky; top:0; z-index:20;
+  }
+  header h1{font-size:17px; margin:0; letter-spacing:.2px}
+  header .sub{color:var(--muted); font-size:13px}
+  .spacer{flex:1}
+  main{max-width:1180px; margin:0 auto; padding:20px}
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px; margin-bottom:16px;
+  }
+  .card h2{font-size:14px; margin:0 0 12px; color:var(--muted); font-weight:600;
+           text-transform:uppercase; letter-spacing:.6px}
+  .drop{
+    border:2px dashed var(--line); border-radius:var(--radius); padding:26px 18px;
+    text-align:center; color:var(--muted); cursor:pointer; transition:.15s;
+  }
+  .drop.hot{border-color:var(--accent); color:var(--text); background:var(--panel2)}
+  .drop b{color:var(--text)}
+  button{
+    font:inherit; border:1px solid var(--line); background:var(--panel2); color:var(--text);
+    padding:9px 16px; border-radius:10px; cursor:pointer; transition:.15s;
+  }
+  button:hover{border-color:var(--accent)}
+  button:disabled{opacity:.45; cursor:not-allowed}
+  button.primary{background:var(--accent); border-color:var(--accent); color:#04121f; font-weight:700}
+  button.ghost{background:transparent}
+  .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+  .grid{
+    display:grid; gap:12px;
+    grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));
+  }
+  .pair{
+    background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:10px;
+  }
+  .pair .no{font-size:12px; color:var(--muted); margin-bottom:6px}
+  .faces{display:flex; gap:8px}
+  .face{flex:1; position:relative}
+  .face .lbl{font-size:11px; color:var(--muted); margin-bottom:4px}
+  .thumb{
+    width:100%; aspect-ratio:86.5/121.5; background:#0a0d10; border-radius:8px;
+    overflow:hidden; display:flex; align-items:center; justify-content:center;
+    border:1px solid var(--line);
+  }
+  .thumb img{width:100%; height:100%; object-fit:contain}
+  .face .tools{display:flex; gap:3px; margin-top:6px; flex-wrap:nowrap}
+  .face .tools button{padding:4px 2px; font-size:11.5px; border-radius:7px; flex:1; min-width:0}
+  .empty{color:var(--muted); text-align:center; padding:30px 10px}
+  .fields{display:grid; grid-template-columns:repeat(auto-fill, minmax(160px,1fr)); gap:12px}
+  label.f{display:flex; flex-direction:column; gap:5px; font-size:13px; color:var(--muted)}
+  input[type=number], select{
+    font:inherit; background:var(--panel2); color:var(--text); border:1px solid var(--line);
+    border-radius:9px; padding:8px 10px; width:100%;
+  }
+  .check{display:flex; gap:8px; align-items:center; font-size:13px}
+  .bar{height:6px; background:var(--panel2); border-radius:99px; overflow:hidden; margin-top:10px}
+  .bar i{display:block; height:100%; width:0; background:var(--accent); transition:width .2s}
+  .hint{color:var(--muted); font-size:12.5px}
+  footer{color:var(--muted); font-size:12.5px; text-align:center; padding:10px 20px 40px}
+  .badge{font-size:11.5px; padding:3px 9px; border-radius:99px; background:var(--panel2); color:var(--muted); border:1px solid var(--line)}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+<header>
+  <h1>ID Card Studio <span style="color:var(--accent)">Web</span></h1>
+  <span class="sub">จัดรูปบัตรเป็น A4 4 ใบ/แผ่น — ทำงานในเบราว์เซอร์ ไม่มีการอัปโหลดขึ้นเซิร์ฟเวอร์</span>
+  <span class="spacer"></span>
+  <span class="badge">ทุกอย่างอยู่ในเครื่องคุณ</span>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1 · เลือกรูป</h2>
+    <div class="drop" id="drop">
+      <div style="font-size:15px; margin-bottom:6px"><b>ลากรูปมาวางที่นี่</b> หรือคลิกเพื่อเลือก</div>
+      <div class="hint">รองรับ JPG / PNG / WEBP และไฟล์ ZIP — เรียงตามชื่อไฟล์แล้วจับคู่ 1–2, 3–4 …</div>
+    </div>
+    <input id="file" type="file" accept="image/*,.zip,application/zip" multiple class="hidden">
+    <div class="row" style="margin-top:12px">
+      <button id="btnSort" class="ghost">เรียงตามชื่อไฟล์ใหม่</button>
+      <button id="btnClear" class="ghost">ล้างทั้งหมด</button>
+      <span class="spacer"></span>
+      <span class="hint" id="count">ยังไม่มีรูป</span>
+    </div>
+    <div class="bar" id="barWrap" style="display:none"><i id="bar"></i></div>
+  </section>
+
+  <section class="card" id="pairCard">
+    <h2>2 · ตรวจคู่ (หน้า / หลัง)</h2>
+    <div id="pairs" class="grid"></div>
+    <div class="empty" id="emptyPairs">ยังไม่มีรูป — เลือกรูปก่อน</div>
+  </section>
+
+  <section class="card">
+    <h2>3 · ตั้งค่าการพิมพ์</h2>
+    <div class="fields">
+      <label class="f">ขนาดการ์ด กว้าง (มม.)
+        <input type="number" id="cw" value="86.5" step="0.1" min="40" max="150">
+      </label>
+      <label class="f">ขนาดการ์ด สูง (มม.)
+        <input type="number" id="ch" value="121.5" step="0.1" min="40" max="200">
+      </label>
+      <label class="f">ระยะห่าง (มม.)
+        <input type="number" id="gap" value="6" step="1" min="0" max="30">
+      </label>
+      <label class="f">ความละเอียด
+        <select id="dpi">
+          <option value="200">200 dpi</option>
+          <option value="300" selected>300 dpi</option>
+          <option value="400">400 dpi</option>
+          <option value="600">600 dpi</option>
+        </select>
+      </label>
+      <label class="f">การจัดรูปในกรอบ
+        <select id="fit">
+          <option value="cover" selected>พอดีเต็มขอบ (cover)</option>
+          <option value="contain">แสดงทั้งรูป (contain)</option>
+        </select>
+      </label>
+      <label class="f">รอยตัด
+        <select id="marks">
+          <option value="marks" selected>แสดงรอยตัด</option>
+          <option value="none">ไม่แสดง</option>
+        </select>
+      </label>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <label class="check"><input type="checkbox" id="single"> สร้าง PDF การ์ดเดี่ยวด้วย</label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>4 · สร้างไฟล์</h2>
+    <div class="row">
+      <button class="primary" id="btnPdf" disabled>สร้าง PDF A4</button>
+      <button id="btnPreview" disabled>ดูตัวอย่างแผ่นแรก</button>
+      <span class="spacer"></span>
+      <span class="hint" id="status"></span>
+    </div>
+    <div class="bar" id="barWrap2" style="display:none"><i id="bar2"></i></div>
+  </section>
+</main>
+
+<footer>
+  ไฟล์ทั้งหมดประมวลผลในเบราว์เซอร์ของคุณ — ไม่มีข้อมูลถูกส่งออกไปที่ใด<br>
+  พิมพ์ที่ 100% / Actual size ห้ามใช้ Fit to page
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const state = { items: [], busy: false };
+
+  /* ---------- helpers ---------- */
+  const natural = (a, b) =>
+    a.localeCompare(b, "th", { numeric: true, sensitivity: "base" });
+
+  const mmToPx = (mm, dpi) => Math.round((mm / 25.4) * dpi);
+
+  function setStatus(t) { $("status").textContent = t || ""; }
+
+  function progress(el, pct) {
+    const wrap = el.parentElement;
+    wrap.style.display = pct == null ? "none" : "block";
+    el.style.width = (pct || 0) + "%";
+  }
+
+  /* ---------- adding files ---------- */
+  function readAsDataURL(file) {
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result);
+      r.onerror = rej;
+      r.readAsDataURL(file);
+    });
+  }
+
+  async function addFiles(fileList) {
+    const files = [...fileList];
+    if (!files.length) return;
+    state.busy = true;
+    progress($("bar"), 0);
+    let done = 0;
+
+    for (const f of files) {
+      const isZip = /\.zip$/i.test(f.name) || f.type === "application/zip";
+      if (isZip) {
+        try {
+          const zip = await JSZip.loadAsync(f);
+          const entries = Object.keys(zip.files)
+            .filter((n) => !zip.files[n].dir && /\.(jpe?g|png|webp|bmp)$/i.test(n))
+            .sort(natural);
+          for (const name of entries) {
+            const blob = await zip.files[name].async("blob");
+            const url = await readAsDataURL(blob);
+            state.items.push({ name, url, rot: 0, hidden: false });
+            done++;
+            progress($("bar"), Math.round((done / Math.max(1, entries.length)) * 100));
+          }
+        } catch (e) {
+          console.warn("zip error", e);
+        }
+      } else if (f.type.startsWith("image/")) {
+        const url = await readAsDataURL(f);
+        state.items.push({ name: f.name, url, rot: 0, hidden: false });
+        done++;
+      }
+      progress($("bar"), Math.round((done / files.length) * 100));
+    }
+
+    state.items.sort((a, b) => natural(a.name, b.name));
+    state.busy = false;
+    progress($("bar"), null);
+    render();
+  }
+
+  /* ---------- rendering ---------- */
+  function visibleItems() { return state.items.filter((i) => !i.hidden); }
+
+  function pairs() {
+    const v = visibleItems();
+    const out = [];
+    for (let i = 0; i < v.length; i += 2) out.push([v[i], v[i + 1]]);
+    return out;
+  }
+
+  function render() {
+    const wrap = $("pairs");
+    wrap.innerHTML = "";
+    const ps = pairs();
+    const total = state.items.length;
+
+    $("count").textContent = total
+      ? `${total} รูป · ${ps.length} คู่ (${ps.filter(p => p[1]).length} คู่ครบหน้า–หลัง)`
+      : "ยังไม่มีรูป";
+    $("emptyPairs").classList.toggle("hidden", ps.length > 0);
+    $("btnPdf").disabled = !ps.length;
+    $("btnPreview").disabled = !ps.length;
+
+    ps.forEach((pair, idx) => {
+      const el = document.createElement("div");
+      el.className = "pair";
+      el.innerHTML = `<div class="no">คู่ที่ ${String(idx + 1).padStart(2, "0")}</div>`;
+      const faces = document.createElement("div");
+      faces.className = "faces";
+
+      ["หน้า", "หลัง"].forEach((label, side) => {
+        const item = pair[side];
+        const cell = document.createElement("div");
+        cell.className = "face";
+        cell.innerHTML = `<div class="lbl">${label}</div>`;
+        const t = document.createElement("div");
+        t.className = "thumb";
+        if (item) {
+          const img = document.createElement("img");
+          img.src = item.url;
+          img.alt = item.name;
+          img.style.transform = `rotate(${item.rot}deg)`;
+          t.appendChild(img);
+        } else {
+          t.innerHTML = `<span class="hint">— ว่าง —</span>`;
+        }
+        cell.appendChild(t);
+
+        if (item) {
+          const tools = document.createElement("div");
+          tools.className = "tools";
+          const mk = (txt, title, fn) => {
+            const b = document.createElement("button");
+            b.textContent = txt; b.title = title; b.onclick = fn;
+            return b;
+          };
+          tools.append(
+            mk("↻", "หมุน 90°", () => { item.rot = (item.rot + 90) % 360; render(); }),
+            mk("↑", "เลื่อนขึ้น (สลับคู่)", () => move(item, -1)),
+            mk("↓", "เลื่อนลง", () => move(item, 1)),
+            mk("ซ่อน", "ซ่อนรูปนี้", () => { item.hidden = true; render(); })
+          );
+          cell.appendChild(tools);
+        }
+        faces.appendChild(cell);
+      });
+
+      el.appendChild(faces);
+      wrap.appendChild(el);
+    });
+
+    if (state.items.some((i) => i.hidden)) {
+      const note = document.createElement("div");
+      note.className = "hint";
+      note.style.gridColumn = "1/-1";
+      note.textContent = "มีรูปที่ถูกซ่อนอยู่ — กดปุ่มด้านล่างเพื่อเอากลับมา";
+      const b = document.createElement("button");
+      b.textContent = "เลิกซ่อนทั้งหมด";
+      b.onclick = () => { state.items.forEach((i) => (i.hidden = false)); render(); };
+      const row = document.createElement("div");
+      row.className = "row";
+      row.append(note, b);
+      wrap.appendChild(row);
+    }
+  }
+
+  function move(item, dir) {
+    const v = visibleItems();
+    const idx = v.indexOf(item);
+    const swapWith = v[idx + dir];
+    if (!swapWith) return;
+    const a = state.items.indexOf(item);
+    const b = state.items.indexOf(swapWith);
+    state.items[a] = swapWith;
+    state.items[b] = item;
+    render();
+  }
+
+  /* ---------- image -> canvas (crop / fit) ---------- */
+  function loadImage(src) {
+    return new Promise((res, rej) => {
+      const img = new Image();
+      img.onload = () => res(img);
+      img.onerror = rej;
+      img.src = src;
+    });
+  }
+
+  async function prepareCard(item, wmm, hmm, dpi, fit) {
+    const W = mmToPx(wmm, dpi);
+    const H = mmToPx(hmm, dpi);
+    const img = await loadImage(item.url);
+
+    const rot = ((item.rot % 360) + 360) % 360;
+
+    // 1) draw the source rotated into an upright canvas
+    const swap = rot === 90 || rot === 270;
+    const rw = swap ? img.naturalHeight : img.naturalWidth;
+    const rh = swap ? img.naturalWidth : img.naturalHeight;
+
+    const rc = document.createElement("canvas");
+    rc.width = rw; rc.height = rh;
+    const rctx = rc.getContext("2d");
+    rctx.imageSmoothingQuality = "high";
+    rctx.translate(rw / 2, rh / 2);
+    rctx.rotate((rot * Math.PI) / 180);
+    rctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+
+    // 2) scale it into the card frame
+    const canvas = document.createElement("canvas");
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingQuality = "high";
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, W, H);
+
+    const scale = fit === "cover" ? Math.max(W / rw, H / rh) : Math.min(W / rw, H / rh);
+    const dw = rw * scale, dh = rh * scale;
+    ctx.drawImage(rc, (W - dw) / 2, (H - dh) / 2, dw, dh);
+
+    return { data: canvas.toDataURL("image/jpeg", 0.92), w: wmm, h: hmm };
+  }
+
+  /* ---------- layout ---------- */
+  const A4 = { w: 210, h: 297 };
+
+  function layout(wmm, hmm, gap) {
+    const cols = Math.max(1, Math.floor((A4.w + gap) / (wmm + gap)));
+    const rows = Math.max(1, Math.floor((A4.h + gap) / (hmm + gap)));
+    const perSheet = Math.min(4, cols * rows);
+    const gridW = cols * wmm + (cols - 1) * gap;
+    const gridH = rows * hmm + (rows - 1) * gap;
+    const ox = (A4.w - gridW) / 2;
+    const oy = (A4.h - gridH) / 2;
+    const slots = [];
+    for (let r = 0; r < rows; r++)
+      for (let c = 0; c < cols; c++)
+        slots.push({ x: ox + c * (wmm + gap), y: oy + r * (hmm + gap) });
+    return { slots: slots.slice(0, perSheet), cols, rows };
+  }
+
+  function cropMarks(doc, x, y, w, h) {
+    const L = 4;
+    doc.setDrawColor(190);
+    doc.setLineWidth(0.15);
+    // corners
+    const corners = [
+      [x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1],
+    ];
+    corners.forEach(([cx, cy, sx, sy]) => {
+      doc.line(cx, cy, cx + L * sx, cy);
+      doc.line(cx, cy, cx, cy + L * sy);
+    });
+  }
+
+  async function buildPdf() {
+    if (state.busy) return;
+    state.busy = true;
+    $("btnPdf").disabled = true;
+    $("btnPreview").disabled = true;
+
+    const wmm = parseFloat($("cw").value) || 86.5;
+    const hmm = parseFloat($("ch").value) || 121.5;
+    const gap = parseFloat($("gap").value) || 0;
+    const dpi = parseInt($("dpi").value, 10) || 300;
+    const fit = $("fit").value;
+    const marks = $("marks").value === "marks";
+
+    const ps = pairs();
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+    const L = layout(wmm, hmm, gap);
+
+    // 2 pairs per sheet (4 cards)
+    const perSheet = L.slots.length;
+    const groups = [];
+    for (let i = 0; i < ps.length; i += Math.max(1, Math.floor(perSheet / 2)))
+      groups.push(ps.slice(i, i + Math.max(1, Math.floor(perSheet / 2))));
+
+    let first = true;
+    let done = 0;
+    const totalWork = ps.reduce((n, p) => n + p.filter(Boolean).length, 0) || 1;
+
+    for (const group of groups) {
+      if (!first) doc.addPage("a4", "portrait");
+      first = false;
+      let slot = 0;
+
+      for (const pair of group) {
+        const pairNo = ps.indexOf(pair) + 1;
+        for (let side = 0; side < 2; side++) {
+          const item = pair[side];
+          if (!item) { slot++; continue; }
+          const s = L.slots[slot];
+          if (!s) { slot++; continue; }
+          const card = await prepareCard(item, wmm, hmm, dpi, fit);
+          doc.addImage(card.data, "JPEG", s.x, s.y, wmm, hmm, undefined, "FAST");
+          if (marks) cropMarks(doc, s.x, s.y, wmm, hmm);
+          doc.setFontSize(5.5);
+          doc.setTextColor(150);
+          doc.text(
+            `${String(pairNo).padStart(2, "0")} ${side === 0 ? "หน้า" : "หลัง"}`,
+            s.x + wmm / 2, s.y + hmm + 2.6, { align: "center" }
+          );
+          slot++;
+          done++;
+          progress($("bar2"), Math.round((done / totalWork) * 100));
+          setStatus(`กำลังสร้าง ${done}/${totalWork} รูป`);
+        }
+      }
+    }
+
+    const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
+
+    if ($("single").checked) {
+      const sdoc = new jsPDF({ unit: "mm", format: [wmm, hmm], orientation: wmm > hmm ? "landscape" : "portrait" });
+      let i = 0;
+      for (const pair of ps) {
+        for (const item of pair) {
+          if (!item) continue;
+          if (i > 0) sdoc.addPage([wmm, hmm], wmm > hmm ? "landscape" : "portrait");
+          const card = await prepareCard(item, wmm, hmm, dpi, fit);
+          sdoc.addImage(card.data, "JPEG", 0, 0, wmm, hmm, undefined, "FAST");
+          i++;
+        }
+      }
+      sdoc.save(`cards-single-${stamp}.pdf`);
+    }
+
+    const blobUrl = doc.output("bloburl");
+    const name = `cards-a4-${stamp}.pdf`;
+    window.__pdfInfo = { pages: doc.getNumberOfPages(), bytes: doc.output("arraybuffer").byteLength, name };
+    const a = document.createElement("a");
+    a.href = blobUrl;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => a.remove(), 1500);
+
+    setStatus("");
+    const st = $("status");
+    st.textContent = `เสร็จแล้ว · ${ps.length} คู่ · ${doc.getNumberOfPages()} แผ่น — `;
+    const link = document.createElement("a");
+    link.href = blobUrl;
+    link.download = name;
+    link.textContent = "ดาวน์โหลดอีกครั้ง";
+    link.style.color = "var(--accent)";
+    st.appendChild(link);
+    progress($("bar2"), null);
+    state.busy = false;
+    $("btnPdf").disabled = false;
+    $("btnPreview").disabled = false;
+  }
+
+  async function buildPreview() {
+    if (state.busy) return;
+    state.busy = true;
+    setStatus("กำลังสร้างตัวอย่าง…");
+    const wmm = parseFloat($("cw").value) || 86.5;
+    const hmm = parseFloat($("ch").value) || 121.5;
+    const gap = parseFloat($("gap").value) || 0;
+    const dpi = Math.min(parseInt($("dpi").value, 10) || 300, 200);
+    const fit = $("fit").value;
+    const marks = $("marks").value === "marks";
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: "mm", format: "a4" });
+    const L = layout(wmm, hmm, gap);
+    const group = pairs().slice(0, 2);
+    let slot = 0;
+    for (const pair of group) {
+      for (const item of pair) {
+        if (!item) { slot++; continue; }
+        const s = L.slots[slot];
+        if (!s) { slot++; continue; }
+        const card = await prepareCard(item, wmm, hmm, dpi, fit);
+        doc.addImage(card.data, "JPEG", s.x, s.y, wmm, hmm, undefined, "FAST");
+        if (marks) cropMarks(doc, s.x, s.y, wmm, hmm);
+        slot++;
+      }
+    }
+    const a = document.createElement("a");
+    a.href = doc.output("bloburl");
+    a.target = "_blank";
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => a.remove(), 1500);
+    setStatus("เปิดตัวอย่างในแท็บใหม่แล้ว");
+    state.busy = false;
+  }
+
+  /* ---------- wire up ---------- */
+  const drop = $("drop");
+  drop.onclick = () => $("file").click();
+  $("file").onchange = (e) => { addFiles(e.target.files); e.target.value = ""; };
+
+  ["dragenter", "dragover"].forEach((ev) =>
+    drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("hot"); })
+  );
+  ["dragleave", "drop"].forEach((ev) =>
+    drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("hot"); })
+  );
+  drop.addEventListener("drop", (e) => addFiles(e.dataTransfer.files));
+
+  $("btnSort").onclick = () => { state.items.sort((a, b) => natural(a.name, b.name)); render(); };
+  $("btnClear").onclick = () => { state.items = []; render(); setStatus(""); };
+  $("btnPdf").onclick = buildPdf;
+  $("btnPreview").onclick = buildPreview;
+
+  render();
+})();
+</script>
+</body>
+</html>
