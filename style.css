@@ -756,6 +756,9 @@ button:hover:not(:disabled) .icon { transform: scale(1.12) rotate(-4deg); }
 }
 
 /* ---------- action bar ---------- */
+/* keep sticky header from covering anchors/scroll targets */
+.actionbar, .result, .pairs-head, .advanced { scroll-margin-top: 76px; }
+
 .actionbar {
   display: flex;
   align-items: center;
