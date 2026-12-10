@@ -16,7 +16,10 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=2.0.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=4.0.0">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f8a4d'/%3E%3Crect x='16' y='10' width='32' height='44' rx='5' fill='white'/%3E%3Crect x='21' y='16' width='14' height='16' rx='2' fill='%230f8a4d'/%3E%3Crect x='39' y='17' width='5' height='14' rx='2' fill='%23bfe3cd'/%3E%3Crect x='21' y='38' width='23' height='3' rx='1.5' fill='%230f8a4d'/%3E%3Crect x='21' y='44' width='16' height='3' rx='1.5' fill='%23bfe3cd'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -90,9 +93,9 @@
     <section class="view" id="viewHome">
       <div class="hero">
         <div class="hero-copy">
-          <span class="eyebrow">อัตโนมัติ · ตรวจคู่ · พร้อมพิมพ์</span>
-          <h1>จัดบัตรให้พอดี<br><em>87×122 มม.</em> ในไม่กี่คลิก</h1>
-          <p>รวมรูปทั้งชุด จับคู่หน้า–หลัง ครอปและปรับขนาดอัตโนมัติ แล้วสร้าง PDF 4 ใบ/แผ่น A4 พร้อมรอยตัด — ทั้งหมดทำในเบราว์เซอร์ ไม่มีการอัปโหลด</p>
+          <span class="eyebrow"><span class="dot"></span> ทำงานในเบราว์เซอร์ · ไม่มีการอัปโหลด</span>
+          <h1>จัดบัตรให้พอดี <em>87×122 มม.</em><br>ในไม่กี่คลิก</h1>
+          <p>ลากรูปมาวาง แล้วระบบจับคู่หน้า–หลัง ครอป ปรับขนาด และสร้าง PDF 4 ใบ/แผ่น A4 พร้อมรอยตัดให้ทันที</p>
         </div>
         <div class="hero-art" aria-hidden="true">
           <div class="art-sheet">
@@ -104,37 +107,11 @@
         </div>
       </div>
 
-      <div class="source-grid">
-        <button class="source-card is-active" type="button" data-panel="upload">
-          <span class="source-ico"><svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg></span>
-          <strong>อัปโหลดรูป / ZIP</strong>
-          <small>จากมือถือหรือคอมพิวเตอร์ รองรับทั้งชุด</small>
-          <span class="source-go"><span>อัปโหลด</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
-        </button>
-        <button class="source-card is-off" type="button" data-off="folder">
-          <span class="source-ico"><svg class="icon" aria-hidden="true"><use href="#i-folder"></use></svg></span>
-          <strong>โฟลเดอร์ในเครื่อง</strong>
-          <small>เปิดโฟลเดอร์ทั้งชุด — เวอร์ชันคอมพิวเตอร์เท่านั้น</small>
-          <span class="source-go"><span>ไม่พร้อมใช้งานบนเว็บ</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></span>
-        </button>
-        <button class="source-card is-off" type="button" data-off="scan">
-          <span class="source-ico"><svg class="icon" aria-hidden="true"><use href="#i-scan-line"></use></svg></span>
-          <strong>สแกนด้วย HP</strong>
-          <small>ต้องใช้เครื่องสแกนและเซิร์ฟเวอร์ในคอมพิวเตอร์</small>
-          <span class="source-go"><span>ไม่พร้อมใช้งานบนเว็บ</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></span>
-        </button>
-      </div>
-
-      <div class="panel card" id="panelUpload">
-        <div class="panel-head">
-          <h2>อัปโหลดรูป / ZIP</h2>
-          <span class="chip ready">ในเครื่องคุณ</span>
-        </div>
-        <p class="muted">เลือกไฟล์รูปหรือ ZIP — ระบบจะเรียงตามชื่อไฟล์แล้วจับคู่ <b>1–2 = คู่ที่ 1</b>, <b>3–4 = คู่ที่ 2</b> … ให้อัตโนมัติ</p>
+      <div class="upload-card card">
         <div class="dropzone" id="dropzone" tabindex="0" role="button">
-          <span class="drop-ico"><svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg></span>
+          <span class="drop-ico"><svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg></span>
           <strong>ลากรูปหรือไฟล์ ZIP มาวางที่นี่</strong>
-          <small>หรือคลิกเพื่อเลือก · JPG / PNG / WEBP / ZIP</small>
+          <small>หรือคลิกเพื่อเลือก · JPG / PNG / WEBP / BMP / ZIP</small>
           <input id="fileInput" type="file" accept="image/*,.zip" multiple hidden>
         </div>
         <div class="upload-row">
@@ -142,28 +119,37 @@
             <svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg>
             <span>ถ่ายรูปด้วยมือถือ</span>
           </button>
-          <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
-          <label class="field-label inline" for="uploadName">ชื่องาน</label>
-          <input id="uploadName" class="text-input" type="text" maxlength="80" placeholder="ชุดบัตรใหม่">
+          <span class="upload-note">ไฟล์อยู่ในเครื่องคุณเท่านั้น</span>
         </div>
+        <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
         <div class="file-list" id="fileList"></div>
-        <div class="panel-actions">
-          <p class="hint">ไฟล์จะไม่ถูกส่งออกจากเครื่อง — ทุกขั้นตอนทำงานในเบราว์เซอร์ของคุณ</p>
-          <button class="primary" id="btnStart" type="button" disabled>
-            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
-            <span>เริ่มจัดรูป</span>
-          </button>
+      </div>
+
+      <div class="flow-strip" aria-label="ขั้นตอนการทำงาน">
+        <div class="flow-item" style="--i:0">
+          <span class="flow-no">1</span>
+          <div><strong>อัปโหลด</strong><small>เลือกรูปหรือ ZIP ทั้งชุด</small></div>
+        </div>
+        <span class="flow-line" aria-hidden="true"></span>
+        <div class="flow-item" style="--i:1">
+          <span class="flow-no">2</span>
+          <div><strong>ตรวจคู่</strong><small>ระบบจับคู่หน้า–หลังให้</small></div>
+        </div>
+        <span class="flow-line" aria-hidden="true"></span>
+        <div class="flow-item" style="--i:2">
+          <span class="flow-no">3</span>
+          <div><strong>ดาวน์โหลด</strong><small>PDF 4 ใบ/แผ่น พร้อมรอยตัด</small></div>
         </div>
       </div>
 
-      <p class="hint" style="text-align:center; margin-top:4px">รองรับ JPG / PNG / WEBP / BMP และ ZIP · ตรวจคู่และหมุนรูปได้ก่อนสร้าง PDF</p>
+      <p class="page-note">เลือกแล้วระบบจะพาไปหน้าจัดคู่ให้อัตโนมัติ · โฟลเดอร์ในเครื่องและสแกน HP ใช้ได้ในเวอร์ชันคอมพิวเตอร์</p>
     </section>
 
     <!-- ================= job ================= -->
     <section class="view hidden" id="viewJob">
       <div class="job-head" id="jobTop">
         <div class="job-title">
-          <h1 id="jobName">งานใหม่</h1>
+          <h1 id="jobName">บัตรของฉัน</h1>
           <div class="muted" id="jobMeta">—</div>
         </div>
         <div class="job-actions">
@@ -175,43 +161,51 @@
         <span class="chip" id="jobStatus">ร่าง</span>
       </div>
 
-      <nav class="stepper" id="jobStepper" aria-label="ขั้นตอนการทำงาน">
-        <button class="step" type="button" data-step="1">
+      <div class="stepper" id="jobStepper" aria-label="ขั้นตอนการทำงาน">
+        <div class="step" data-step="1">
           <span class="step-mark">
             <svg class="icon step-ico" aria-hidden="true"><use href="#i-images"></use></svg>
             <svg class="icon step-tick" aria-hidden="true"><use href="#i-check"></use></svg>
           </span>
           <span class="step-body"><strong>เพิ่มรูป</strong><small id="stepMeta1">0 รูป</small></span>
-        </button>
+        </div>
         <span class="step-arrow" aria-hidden="true"><svg class="icon"><use href="#i-chevron-right"></use></svg></span>
-        <button class="step" type="button" data-step="2">
-          <span class="step-mark">
-            <svg class="icon step-ico" aria-hidden="true"><use href="#i-sliders-horizontal"></use></svg>
-            <svg class="icon step-tick" aria-hidden="true"><use href="#i-check"></use></svg>
-          </span>
-          <span class="step-body"><strong>ตั้งค่า</strong><small id="stepMeta2">0 คู่</small></span>
-        </button>
-        <span class="step-arrow" aria-hidden="true"><svg class="icon"><use href="#i-chevron-right"></use></svg></span>
-        <button class="step" type="button" data-step="3">
+        <div class="step" data-step="2">
           <span class="step-mark">
             <svg class="icon step-ico" aria-hidden="true"><use href="#i-list-checks"></use></svg>
             <svg class="icon step-tick" aria-hidden="true"><use href="#i-check"></use></svg>
           </span>
-          <span class="step-body"><strong>ตรวจคู่</strong><small id="stepMeta3">รอตรวจ</small></span>
-        </button>
+          <span class="step-body"><strong>ตรวจคู่</strong><small id="stepMeta2">รอตรวจ</small></span>
+        </div>
         <span class="step-arrow" aria-hidden="true"><svg class="icon"><use href="#i-chevron-right"></use></svg></span>
-        <button class="step" type="button" data-step="4">
+        <div class="step" data-step="3">
           <span class="step-mark">
             <svg class="icon step-ico" aria-hidden="true"><use href="#i-download"></use></svg>
             <svg class="icon step-tick" aria-hidden="true"><use href="#i-check"></use></svg>
           </span>
-          <span class="step-body"><strong>ดาวน์โหลด</strong><small id="stepMeta4">ยังไม่สร้าง</small></span>
-        </button>
-      </nav>
+          <span class="step-body"><strong>ดาวน์โหลด</strong><small id="stepMeta3">ยังไม่สร้าง</small></span>
+        </div>
+      </div>
 
       <div class="alert hidden" id="jobError"></div>
 
-      <div class="toolbar card" id="jobToolbar">
+      <div class="actionbar" id="jobToolbar">
+        <div class="actionbar-copy">
+          <strong class="actionbar-title">พร้อมสร้างไฟล์พิมพ์</strong>
+          <div class="layout-info" id="layoutInfo"></div>
+        </div>
+        <button class="primary big" id="btnRender" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-printer"></use></svg>
+          <span>สร้าง PDF</span>
+        </button>
+      </div>
+
+      <details class="advanced" id="advancedSettings">
+        <summary class="adv-summary">
+          <span class="adv-caret"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></span>
+          <span class="adv-title">ตั้งค่าขั้นสูง</span>
+          <span class="adv-values" id="settingsSummary">86.5×121.5 มม. · 6 มม. · 300 dpi · A4</span>
+        </summary>
         <div class="settings-grid">
           <div>
             <label class="field-label" for="setCardW">กว้าง (มม.)</label>
@@ -249,26 +243,15 @@
             </select>
           </div>
         </div>
-        <div class="toolbar-side">
-          <div class="layout-info" id="layoutInfo"></div>
-          <label class="checkline"><input type="checkbox" id="singleCard"> สร้าง PDF การ์ดเดี่ยวด้วย</label>
-          <button class="primary big" id="btnRender" type="button">
-            <svg class="icon" aria-hidden="true"><use href="#i-printer"></use></svg>
-            <span>สร้างไฟล์พิมพ์</span>
-          </button>
-          <button class="ghost small" id="btnPreview" type="button">
-            <svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg>
-            <span>ดูตัวอย่างแผ่นแรก</span>
-          </button>
-        </div>
-      </div>
+        <label class="checkline"><input type="checkbox" id="singleCard"> สร้าง PDF การ์ดเดี่ยวด้วย</label>
+      </details>
 
       <div class="result card hidden" id="resultBox"></div>
 
       <div class="pairs-head" id="pairsHead">
         <div>
-          <h2>ตรวจคู่รูป <span class="count" id="pairCount">(0 คู่)</span></h2>
-          <p class="muted small">รูปคี่ = หน้า · รูปคู่ = หลัง · ตรวจความถูกต้องก่อนสร้างไฟล์</p>
+          <h2>ตรวจคู่ <span class="count" id="pairCount">(0 คู่)</span></h2>
+          <p class="muted small">แตะรูปเพื่อดูใหญ่ · หมุน/สลับ/ซ่อนได้ก่อนสร้าง PDF</p>
         </div>
         <div class="pairs-tools">
           <span class="legend"><i class="swatch sw-front"></i> หน้า</span>
@@ -282,7 +265,6 @@
         <p>ยังไม่มีรูปในงานนี้</p>
       </div>
     </section>
-
   </main>
 </div>
 
@@ -377,7 +359,7 @@
   const state = {
     items: [],            // { name, url, rot }
     pairs: [],            // { no, front, back, excluded }
-    jobName: "งานใหม่",
+    jobName: "บัตรของฉัน",
     createdAt: new Date(),
     busy: false,
     stale: false,
@@ -391,6 +373,7 @@
     renderToken: 0,
     viewerToken: 0,
     toastTimer: null,
+    enterTimer: null,
   };
 
   /* ---------- helpers ---------- */
@@ -446,7 +429,11 @@
     try { localStorage.setItem("idcard.theme", t); } catch {}
   }
   $("btnTheme").addEventListener("click", () => {
+    const btn = $("btnTheme");
     setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+    btn.classList.remove("spin");
+    void btn.offsetWidth;
+    btn.classList.add("spin");
   });
 
   /* ---------- overlay ---------- */
@@ -575,7 +562,9 @@
     state.items.sort((a, b) => natural(a.name, b.name));
     renderFileList();
 
-    if (!$("viewJob").classList.contains("hidden")) {
+    if ($("viewJob").classList.contains("hidden")) {
+      enterJob();
+    } else {
       buildPairs(true);
       renderAll();
       markStale();
@@ -587,17 +576,16 @@
     const box = $("fileList");
     const n = state.items.length;
     if (!n) {
-      box.innerHTML = `<div class="file-item"><span class="fi-name muted">ยังไม่ได้เลือกรูป</span></div>`;
+      box.innerHTML = "";
     } else {
       box.innerHTML = state.items.map((it, i) => `
-        <div class="file-item">
+        <div class="file-item" style="--i:${i % 12}">
           <img class="fi-thumb" src="${it.url}" alt="" loading="lazy">
           <span class="fi-name">${escapeHtml(it.name)}</span>
           <span class="fi-side">${i % 2 === 0 ? "หน้า" : "หลัง"}</span>
           <button class="fi-x" type="button" data-remove="${i}" title="ลบรูปนี้" aria-label="ลบรูปนี้">${icon("x")}</button>
         </div>`).join("");
     }
-    $("btnStart").disabled = !n;
   }
 
   /* ---------- pair building ---------- */
@@ -645,27 +633,29 @@
     const hasImages = state.items.length > 0;
     const hasPairs = state.pairs.length > 0;
     const fresh = !!state.result && !state.stale;
-    const active = fresh ? 4 : hasPairs ? 3 : hasImages ? 2 : 1;
+    const active = fresh ? 3 : hasPairs ? 2 : 1;
     const included = includedPairs().length;
 
     const done = {
       1: hasImages,
       2: hasPairs,
-      3: !!state.result,
-      4: fresh,
+      3: fresh,
     };
     const metas = {
       1: `${state.items.length} รูป`,
-      2: hasPairs ? `${s.w}×${s.h} มม.` : "รอตั้งค่า",
-      3: hasPairs ? `${included} คู่ที่ใช้` : "รอตรวจ",
-      4: fresh ? "พร้อมดาวน์โหลด" : state.result ? "ต้องสร้างใหม่" : "ยังไม่สร้าง",
+      2: hasPairs ? `${included} คู่ที่ใช้` : "รอตรวจ",
+      3: fresh ? "พร้อมดาวน์โหลด" : state.result ? "ต้องสร้างใหม่" : "ยังไม่สร้าง",
     };
     const titles = {
       1: "เพิ่มรูป",
-      2: "ตั้งค่าขนาดและกระดาษ",
-      3: "ตรวจคู่หน้า–หลัง",
-      4: fresh ? "ไปที่ไฟล์ดาวน์โหลด" : "ไปที่ปุ่มสร้างไฟล์",
+      2: "ตรวจคู่หน้า–หลัง",
+      3: fresh ? "ไปที่ไฟล์ดาวน์โหลด" : "ไปที่ปุ่มสร้างไฟล์",
     };
+
+    const sum = $("settingsSummary");
+    if (sum) {
+      sum.textContent = `${s.w}×${s.h} มม. · ${s.gap} มม. · ${s.dpi} dpi · ${s.paper}${s.single ? " · +เดี่ยว" : ""}`;
+    }
 
     $$(".step", $("jobStepper")).forEach((btn) => {
       const n = Number(btn.dataset.step);
@@ -752,11 +742,16 @@
   }
 
   /* ---------- pair grid ---------- */
-  async function pairHtml(p) {
-    const frontThumb = p.front ? await thumbUrl(p.front) : "";
-    const backThumb = p.back ? await thumbUrl(p.back) : "";
+  async function safeThumb(item) {
+    if (!item) return "";
+    try { return await thumbUrl(item); } catch { return ""; }
+  }
 
-    const front = p.front
+  async function pairHtml(p) {
+    const frontThumb = await safeThumb(p.front);
+    const backThumb = await safeThumb(p.back);
+
+    const front = p.front && frontThumb
       ? `<figure class="thumb front">
            <img loading="lazy" src="${frontThumb}" alt="หน้า คู่ที่ ${p.no}" title="ดูรูปใหญ่ คู่ที่ ${p.no}">
            <figcaption>หน้า</figcaption>
@@ -765,9 +760,9 @@
              <button type="button" data-act="rotate" data-side="front" title="หมุนหน้า 90°" aria-label="หมุนหน้า 90 องศา">${icon("rotate-cw")}</button>
            </div>
          </figure>`
-      : `<figure class="thumb front empty-side"><figcaption>หน้า</figcaption>ไม่มีรูปหน้า</figure>`;
+      : `<figure class="thumb front empty-side"><figcaption>หน้า</figcaption>${p.front ? "อ่านรูปไม่ได้" : "ไม่มีรูปหน้า"}</figure>`;
 
-    const back = p.back
+    const back = p.back && backThumb
       ? `<figure class="thumb back">
            <img loading="lazy" src="${backThumb}" alt="หลัง คู่ที่ ${p.no}" title="ดูรูปใหญ่ คู่ที่ ${p.no}">
            <figcaption>หลัง</figcaption>
@@ -776,11 +771,11 @@
              <button type="button" data-act="rotate" data-side="back" title="หมุนหลัง 90°" aria-label="หมุนหลัง 90 องศา">${icon("rotate-cw")}</button>
            </div>
          </figure>`
-      : `<figure class="thumb back empty-side"><figcaption>หลัง</figcaption>ไม่มีรูปหลัง</figure>`;
+      : `<figure class="thumb back empty-side"><figcaption>หลัง</figcaption>${p.back ? "อ่านรูปไม่ได้" : "ไม่มีรูปหลัง"}</figure>`;
 
     const kind = p.excluded ? "ซ่อนอยู่" : (p.back ? "หน้า + หลัง" : "หน้าเดียว");
     return `
-      <article class="pair ${p.excluded ? "is-excluded" : ""}" data-no="${p.no}">
+      <article class="pair ${p.excluded ? "is-excluded" : ""}" data-no="${p.no}" style="--i:${(p.no - 1) % 12}">
         <div class="pair-top">
           <span class="pair-no">คู่ที่ ${pad2(p.no)}</span>
           <span class="pair-kind">${kind}</span>
@@ -839,9 +834,22 @@
     const empty = img.parentElement.querySelector(".viewer-empty");
     const rotate = side === "front" ? $("btnViewerRotateFront") : $("btnViewerRotateBack");
     if (item) {
-      img.src = await viewUrl(item);
+      let src = "";
+      try { src = await viewUrl(item); } catch { src = ""; }
+      if (!src) {
+        img.removeAttribute("src");
+        img.alt = "";
+        img.classList.add("hidden");
+        empty.textContent = "อ่านรูปไม่ได้";
+        empty.classList.remove("hidden");
+        rotate.disabled = true;
+        rotate.style.visibility = "hidden";
+        return;
+      }
+      img.src = src;
       img.alt = alt;
       img.classList.remove("hidden");
+      empty.textContent = "ไม่มีรูป";
       empty.classList.add("hidden");
       rotate.disabled = false;
       rotate.style.visibility = "";
@@ -849,6 +857,7 @@
       img.removeAttribute("src");
       img.alt = "";
       img.classList.add("hidden");
+      empty.textContent = "ไม่มีรูป";
       empty.classList.remove("hidden");
       rotate.disabled = true;
       rotate.style.visibility = "hidden";
@@ -958,7 +967,6 @@
 
     state.busy = true;
     $("btnRender").disabled = true;
-    $("btnPreview").disabled = true;
     renderStatusChip();
     renderStepper();
 
@@ -987,7 +995,9 @@
             const pos = L.slots[slot];
             if (!pos) { slot++; continue; }
 
-            const cardData = await prepareCard(item, s.w, s.h, s.dpi, s.fit);
+            let cardData;
+            try { cardData = await prepareCard(item, s.w, s.h, s.dpi, s.fit); }
+            catch { slot++; continue; }
             doc.addImage(cardData, "JPEG", pos.x, pos.y, s.w, s.h, undefined, "FAST");
             cropMarks(doc, pos.x, pos.y, s.w, s.h);
             if (pos.y + s.h + 4 <= L.ph) {
@@ -1022,7 +1032,9 @@
             if (!item) continue;
             if (!firstCard) sdoc.addPage([s.w, s.h], s.w > s.h ? "landscape" : "portrait");
             firstCard = false;
-            const cardData = await prepareCard(item, s.w, s.h, s.dpi, s.fit);
+            let cardData;
+            try { cardData = await prepareCard(item, s.w, s.h, s.dpi, s.fit); }
+            catch { continue; }
             sdoc.addImage(cardData, "JPEG", 0, 0, s.w, s.h, undefined, "FAST");
           }
         }
@@ -1057,7 +1069,6 @@
       hideOverlay();
       state.busy = false;
       $("btnRender").disabled = false;
-      $("btnPreview").disabled = false;
       renderAll();
 
       // auto download the A4 PDF
@@ -1074,73 +1085,30 @@
       hideOverlay();
       state.busy = false;
       $("btnRender").disabled = false;
-      $("btnPreview").disabled = false;
       renderStatusChip();
       renderStepper();
       toast("สร้าง PDF ไม่สำเร็จ: " + (err.message || err), true);
     }
   }
 
-  async function buildPreview() {
-    if (state.busy) return;
-    const s = readSettings();
-    const L = layout(s);
-    const inc = includedPairs();
-    if (!inc.length || !L.perSheet) { toast("ยังไม่มีรูปให้ดูตัวอย่าง", true); return; }
-
-    state.busy = true;
-    $("btnRender").disabled = true;
-    $("btnPreview").disabled = true;
-    showOverlay("กำลังสร้างตัวอย่าง…", null, "เตรียมแผ่นแรก");
-
-    try {
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ unit: "mm", format: pdfFormat(s.paper), orientation: "portrait" });
-      const pairsPerSheet = Math.max(1, Math.floor(L.perSheet / 2));
-      const group = inc.slice(0, pairsPerSheet);
-      const dpi = Math.min(s.dpi, 200);
-      let slot = 0;
-
-      for (const pair of group) {
-        for (const side of ["front", "back"]) {
-          const item = pair[side];
-          if (!item) { slot++; continue; }
-          const pos = L.slots[slot];
-          if (!pos) { slot++; continue; }
-          const cardData = await prepareCard(item, s.w, s.h, dpi, s.fit);
-          doc.addImage(cardData, "JPEG", pos.x, pos.y, s.w, s.h, undefined, "FAST");
-          cropMarks(doc, pos.x, pos.y, s.w, s.h);
-          slot++;
-        }
-      }
-
-      const url = doc.output("bloburl");
-      window.open(url, "_blank", "noopener");
-      hideOverlay();
-      state.busy = false;
-      $("btnRender").disabled = false;
-      $("btnPreview").disabled = false;
-      toast("เปิดตัวอย่างในแท็บใหม่แล้ว");
-    } catch (err) {
-      console.error(err);
-      hideOverlay();
-      state.busy = false;
-      $("btnRender").disabled = false;
-      $("btnPreview").disabled = false;
-      toast("สร้างตัวอย่างไม่สำเร็จ: " + (err.message || err), true);
-    }
+  /* ---------- view switching ---------- */
+  function autoJobName() {
+    const raw = (state.items[0] && state.items[0].name) || "";
+    const n = raw.replace(/^.*[\\/]/, "").replace(/\.[^.]+$/, "").trim();
+    if (!n || /^(\d+|img|image|scan|photo|card|หน้า|หลัง)[\s_-]*\d*$/i.test(n)) return "บัตรของฉัน";
+    return n.slice(0, 60);
   }
 
-  /* ---------- view switching ---------- */
   function enterJob() {
-    state.jobName = $("uploadName").value.trim() || "งานใหม่";
+    if (!state.items.length) return;
+    state.jobName = autoJobName();
     state.createdAt = new Date();
     buildPairs(false);
     $("viewHome").classList.add("hidden");
     $("viewJob").classList.remove("hidden");
     $("btnGlobalBack").classList.remove("hidden");
     renderAll();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "auto" });
   }
 
   function goHome() {
@@ -1165,12 +1133,6 @@
   );
   dropzone.addEventListener("drop", (e) => addFiles(e.dataTransfer.files));
 
-  $$(".source-card[data-off]").forEach((btn) => {
-    btn.addEventListener("click", () =>
-      toast("เวอร์ชันเว็บใช้ได้เฉพาะอัปโหลดรูป/ZIP — โฟลเดอร์และสแกนต้องใช้โปรแกรมบนคอมพิวเตอร์")
-    );
-  });
-
   $("fileInput").addEventListener("change", (e) => { addFiles(e.target.files); e.target.value = ""; });
   $("cameraInput").addEventListener("change", (e) => { addFiles(e.target.files); e.target.value = ""; });
   $("btnCamera").addEventListener("click", () => $("cameraInput").click());
@@ -1189,20 +1151,8 @@
     }
   });
 
-  $("btnStart").addEventListener("click", () => {
-    if (!state.items.length) return;
-    enterJob();
-  });
-
   $("brandLink").addEventListener("click", (e) => { e.preventDefault(); goHome(); });
   $("btnGlobalBack").addEventListener("click", goHome);
-
-  $("uploadName").addEventListener("input", () => {
-    if (!$("viewJob").classList.contains("hidden")) {
-      state.jobName = $("uploadName").value.trim() || "งานใหม่";
-      $("jobName").textContent = state.jobName;
-    }
-  });
 
   /* ---------- events: stepper ---------- */
   $("jobStepper").addEventListener("click", (e) => {
@@ -1210,7 +1160,7 @@
     if (!btn) return;
     const step = Number(btn.dataset.step);
     if (step === 1) { $("fileInput").click(); return; }
-    if (step === 4) {
+    if (step === 3) {
       if (state.result && !state.stale) {
         $("resultBox").scrollIntoView({ behavior: "smooth", block: "start" });
         return;
@@ -1224,8 +1174,7 @@
       if (!rb.disabled) rb.focus({ preventScroll: true });
       return;
     }
-    const target = step === 2 ? "#jobToolbar" : "#pairsHead";
-    const el = document.querySelector(target);
+    const el = document.querySelector("#pairsHead");
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
@@ -1319,7 +1268,6 @@
 
   /* ---------- events: render ---------- */
   $("btnRender").addEventListener("click", buildPdf);
-  $("btnPreview").addEventListener("click", buildPreview);
 
   /* ---------- boot ---------- */
   renderFileList();
